@@ -56,6 +56,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #play{font-size:22px;padding:12px 46px;margin-top:14px}
 .mute{pointer-events:auto;border:0;font:inherit;cursor:pointer;margin:0;min-height:0;box-shadow:0 2px 8px rgba(20,60,100,.15);color:inherit;padding:6px 12px}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.btns.row2{flex-wrap:nowrap;gap:10px}.btns.row2 button{flex:1;min-width:0}
 .btns.col{flex-direction:column;align-items:stretch;gap:0}.btns.col button{width:100%}
 .wa{background:#25d366;color:#fff;box-shadow:0 4px 0 #1a9e4b;padding:10px 30px}
 #shot{position:fixed;inset:0;z-index:7;background:rgba(10,25,40,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:#fff;text-align:center}
@@ -100,16 +101,6 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
     <div class="dhand">👆</div>
   </div>
   <div class="caps"><span class="c1">1. לוחצים ומחזיקים</span><span class="c2">2. העוצמה מתמלאת</span><span class="c3">3. עוזבים בזמן – וקופצים!</span></div>
-  <button id="next1">הבא</button>
-</div></div>
-<div class="card" id="start2"><div class="box start">
-  <div class="st-t" style="font-size:28px">בדרך לארוחת הבוקר</div>
-  <div class="st-r">
-    <div class="rl"><i>📱</i><span>הודעה מהעבודה? חכה שתיעלם ואז קפוץ</span></div>
-    <div class="rl"><i>🍰</i><span>טירמיסו על חשבון הבית? תפוס ותקבל לב</span></div>
-    <div class="rl"><i>❤️</i><span>יש 3 לבבות. נפלת? ממשיכים מאותה נדנדה</span></div>
-    <div class="rl"><i>🍳</i><span>הגיעו לשולחן וקבלו את המנה</span></div>
-  </div>
   <button id="play">שחק</button>
 </div></div>
 <div class="card" id="intro"><div class="box"><div class="big" id="iBig" style="font-size:84px"></div><div class="ttl" id="iName" style="font-size:28px"></div><button id="startLvl">התחל</button></div></div>
@@ -120,8 +111,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="stars" id="cStars"></div>
   <div class="ttl" id="cTitle"></div>
   <div class="sub" id="cSub"></div>
-  <div class="album" id="album"></div>
-  <div class="btns col"><button id="go">לשלב הבא</button><button class="wa" id="share">שתף</button></div>
+  <div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">שתף</button></div>
 </div></div>
 <script>
 {
@@ -152,6 +142,7 @@ function snd(type){
   if(type==='jump'){const o=tone(300,t,.45,'sine',.3,null,950);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=14;lg.gain.value=25;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+.45)}
   else if(type==='grab'){tone(520,t,.12,'triangle',.3,null,880);tone(880,t+.1,.18,'triangle',.25,null,660)}
   else if(type==='msg'){tone(1175,t,.12,'sine',.25);tone(1568,t+.13,.2,'sine',.22)}
+  else if(type==='whoosh'){tone(500,t,.35,'sine',.12,null,1400)}
   else if(type==='tira'){[784,988,1175,1568].forEach((f,i)=>tone(f,t+i*.06,.25,'triangle',.18))}
   else if(type==='fall'){tone(420,t,.6,'sawtooth',.12,null,110)}
   else if(type==='win'){const o=tone(170,t,.7,'sine',.35,null,150);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+.7);
@@ -176,14 +167,15 @@ $('mute').textContent=musicOn?'🔊':'🔇';
 function build(n){
   lvl=n%DISHES.length;const count=8;swings=[];let x=0;
   for(let i=0;i<count;i++){
-    const amp=i<3?0:Math.min(1.8,(i-2)*.45+lvl*.15),py=Math.max(6.2,Math.min(9.6,7.6+(i%2?1:-1)*amp*rnd(.6,1))),L=4;
+    const amp=lvl===0||i<3?0:Math.min(1.8,(i-2)*.45+(lvl-1)*.15),py=Math.max(6.2,Math.min(9.6,7.6+(i%2?1:-1)*amp*rnd(.6,1))),L=4;
     swings.push({px:x,bx:x,py,L,th:rnd(-.4,.4),om:0,ph:rnd(0,6),mv:0});
     x+=rnd(6.2,7.6)+lvl*.25;
   }
   phones=[];gotTira=false;{const gaps=[];for(let g=3;g<count-1;g++)gaps.push(g);gaps.sort(()=>Math.random()-.5);
-   const nP=Math.random()<.5+lvl*.06?2:1,mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.62,y:(a.py-a.L+b.py-b.L)/2+(kind==='tira'?2.6:1.8),t0:-1,dur:kind==='tira'?2.8:1.8,n:0,a:kind==='phone'?1:0,on:kind==='phone',done:false})};
+   const nP=lvl<2?0:lvl===2?1:(Math.random()<.5+lvl*.06?2:1),mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.62,y:(a.py-a.L+b.py-b.L)/2+(kind==='tira'?2.6:1.8),t0:-1,dur:kind==='tira'?2.8:1.8,n:0,a:kind==='phone'?1:0,on:kind==='phone',done:false})};
+   if(lvl===2){gaps.sort((x,y)=>x-y)}
    for(let k=0;k<nP&&k<gaps.length;k++)mk(gaps[k],'phone');
-   const tg=[2,...gaps.slice(nP)].filter(g=>g<count-1&&!phones.some(p=>p.gap===g));if(tg.length)mk(tg[Math.floor(Math.random()*tg.length)],'tira')}
+   const tg=lvl<3?[]:[2,...gaps.slice(nP)].filter(g=>g<count-1&&!phones.some(p=>p.gap===g));if(tg.length)mk(tg[Math.floor(Math.random()*tg.length)],'tira')}
   table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};
   lives=3;lastCaught=0;camX=-3;parts=[];fx=[];
   attach(0,-.7,0);st='swing';
@@ -261,10 +253,10 @@ function showCard(win){
     try{localStorage.setItem('tzLvl',(lvl+1)%DISHES.length)}catch(e){}
     $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
     $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='– יקיר';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.textContent='+ 🍰 טירמיסו על חשבון הבית';$('cSub').append(t)}
-    go.textContent='לשלב הבא';go.dataset.a='next';
+    go.textContent='הבא';go.dataset.a='next';
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
-  $('album').innerHTML=DISHES.map(x=>`<span class="${album.includes(x.n)?'on':''}">${x.e}</span>`).join('');
+  
   setTimeout(()=>$('card').classList.add('on'),win?1400:200);
 }
 
@@ -279,11 +271,12 @@ function update(dt){
     else{const E=.5*(s.L*s.om)**2+G*s.L*(1-Math.cos(s.th)),Et=G*s.L*(1-Math.cos(.35));if(E<Et)s.om+=Math.sign(s.om||1)*.4*dt;else s.om*=1-.6*dt}
     s.th+=s.om*dt;
   });
-  phones.forEach(p=>{const on=!p.done&&(p.kind==='phone'?(p.t0<0||clock<p.t0):(p.t0>0&&clock>=p.t0&&clock<p.t0+p.dur));p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
-    if(on&&!p.on&&p.kind==='tira'){const [sx]=S(p.x,0);if(sx>-60&&sx<W+60)snd('tira')}if(!on&&p.on&&p.kind==='phone')snd('msg');p.on=on});
+  phones.forEach(p=>{if(p.kind==='phone'){p.lp=p.t0<0?0:Math.min(1,Math.max(0,(clock-p.t0)/.9));const [sx]=S(p.x,0);if(!p.seen&&sx<W-20&&sx>0&&st!=='intro'){p.seen=true;snd('msg')}if(p.lp>0&&!p.left){p.left=true;snd('whoosh')}}
+    const on=!p.done&&(p.kind==='phone'?(p.lp<1):(p.t0>0&&clock>=p.t0&&clock<p.t0+p.dur));p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
+    if(on&&!p.on&&p.kind==='tira'){const [sx]=S(p.x,0);if(sx>-60&&sx<W+60)snd('tira')}p.on=on});
   if(st==='fly'){
     man.t+=dt;
-    for(const p of phones){if(p.done||p.a<.5)continue;const d=Math.hypot(man.x-p.x,man.y-p.y);
+    for(const p of phones){if(p.done||p.a<.5||(p.kind==='phone'&&p.lp>.25))continue;const d=Math.hypot(man.x-p.x,man.y-p.y);
       if(p.kind==='phone'&&d<1.25){p.done=true;pop(p.x,p.y+1.4,'הודעה מהעבודה…','#e2453a');snd('msg');fall();break}
       if(p.kind==='tira'&&d<1.5){p.done=true;gotTira=true;lives=Math.min(3,lives+1);hud();snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);pop(p.x,p.y+1.5,'טירמיסו על חשבון הבית!','#7a4a22')}}
     if(st!=='fly')return;
@@ -363,7 +356,8 @@ function draw(){
   const sk=shake>0?(Math.random()-.5)*shake*22:0,sk2=shake>0?(Math.random()-.5)*shake*14:0;
   ctx.setTransform(DPR,0,0,DPR,sk*DPR,sk2*DPR);
   drawBG();swings.forEach(drawSwing);drawTable();
-  phones.forEach(p=>{if(p.a<.02)return;const [x,y]=S(p.x,p.y),k=ppm;ctx.save();ctx.globalAlpha=p.a;ctx.translate(x,y+(1-p.a)*.4*k);ctx.textAlign='center';ctx.textBaseline='middle';
+  phones.forEach(p=>{if(p.a<.02)return;const [x,y]=S(p.x,p.y),k=ppm;ctx.save();ctx.globalAlpha=p.a;
+    if(p.kind==='phone'){const l=p.lp||0,vib=(1-l)*(Math.sin(clock*55)*.07*k);ctx.translate(x+vib+l*l*2.5*k,y-l*l*7*k);ctx.rotate(Math.sin(clock*45)*.08*(1-l)+l*.8)}else ctx.translate(x,y+(1-p.a)*.4*k);ctx.textAlign='center';ctx.textBaseline='middle';
     if(p.kind==='phone'){ctx.font=`${Math.round(1.15*k)}px sans-serif`;ctx.fillText('📱',0,0);
       ctx.fillStyle='#fff';ctx.strokeStyle='#c9d3dc';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-1.1*k,-1.55*k,2.2*k,.62*k,.25*k);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(-.15*k,-.94*k);ctx.lineTo(0,-.75*k);ctx.lineTo(.15*k,-.94*k);ctx.fill();
@@ -380,8 +374,6 @@ function draw(){
   else if(st==='won')drawMan(table.cx,table.y+.1,0,'sit');
   if(tutLeft&&st==='swing'){const s=swings[cur],e=end(s),[mx,my]=S(e.x,e.y);ctx.textAlign='center';
     if(chargeT<0){const pz=(Math.sin(clock*5)+1)/2,hx=W/2,hy=H-120;
-      ctx.fillStyle=`rgba(255,255,255,${.35+.3*pz})`;circ(hx,hy-6,26+pz*10);
-      ctx.font=`${Math.round(46-pz*6)}px sans-serif`;ctx.fillText('👆',hx,hy+10+pz*6);
       tutBanner('החזק את האצבע על המסך',false)}
     else{const pw=Math.min(1,chargeT/.9),go=pw>=.45&&s.om>0;tutBanner(go?'עזוב עכשיו!':'עוד קצת… הטבעת מתמלאת',go)}}
   parts.forEach(p=>{const [x,y]=S(p.x,p.y);ctx.globalAlpha=Math.max(0,Math.min(1,p.life));ctx.fillStyle=p.c;circ(x,y,4);ctx.globalAlpha=1});
@@ -394,8 +386,7 @@ let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.7:1);last=t;update(dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
 $('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')});
-$('next1').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('start2').classList.add('on')});
-$('play').addEventListener('click',()=>{audio();$('start2').classList.remove('on');$('hud').style.visibility='';build(lvl)});
+$('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
 </script>
 </body>
