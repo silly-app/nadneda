@@ -117,14 +117,14 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
-const QUOTES=['גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','קיש אישי – כי לפעמים מגיע לך משהו רק שלך','בוקר נדנדה זוגי – כי על נדנדה תמיד כיף יותר בשניים','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','ניו יורק? יש לנו את הבורסה ברמת גן'];
-const DISHES=[{e:'🥐',n:'בוקר חפיף'},{e:'🥧',n:'קיש אישי'},{e:'🍽️',n:'בוקר נדנדה זוגי'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🥚',n:'ניו יורק בנדיקט'}];
+const QUOTES=['גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','ירוק כמו הפארק, רך כמו בוקר של שישי','בוקר נדנדה זוגי – כי על נדנדה תמיד כיף יותר בשניים','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','ניו יורק? יש לנו את הבורסה ברמת גן'];
+const DISHES=[{e:'🥐',n:'בוקר חפיף'},{e:'🥑',n:'אבוקדו טוסט'},{e:'🍽️',n:'בוקר נדנדה זוגי'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🥚',n:'ניו יורק בנדיקט'}];
 const G=10,GS=16,SQ=Math.sqrt(GS/G),REL=1.7,FEET=.9,MPM=135,SPM=62.5,HW=.76;
 const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
-let phones=[],gotTira=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
+let phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum5')||'[]')}catch(e){}
 lvl=0;
 
@@ -172,22 +172,27 @@ function build(n){
     swings.push({px:x,bx:x,py,L,th:rnd(-.4,.4),om:0,ph:rnd(0,6),mv:0});
     x+=rnd(6.2,7.6)+[0,.2,.4,1,1.3][lvl];
   }
-  phones=[];gotTira=false;{const gaps=[];for(let g=3;g<count-1;g++)gaps.push(g);gaps.sort(()=>Math.random()-.5);
+  phones=[];gotTira=false;bonusN=0;goods=[];hold=false;{const gaps=[];for(let g=3;g<count-2;g++)gaps.push(g);gaps.sort(()=>Math.random()-.5);
    const nP=[0,0,1,2,3][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+(kind==='tira'?2.6:1.8),t0:-1,dur:kind==='tira'?2.8:1.8,per:lvl<3?3.6:3.2,onT:lvl<3?1.3:1.8,n:0,a:0,on:false,ph:rnd(0,3.6),done:false})};
    if(lvl===2){gaps.sort((x,y)=>x-y)}if(lvl===4){gaps.sort((x,y)=>x-y);gaps.splice(0,gaps.length,3,5,7,...gaps.filter(g=>![3,5,7].includes(g)))}
    for(let k=0;k<nP&&k<gaps.length;k++)mk(gaps[k],'phone');
-   const tg=gaps.slice(nP).filter(g=>g<count-1&&!phones.some(p=>p.gap===g));if(tg.length)mk(tg[Math.floor(Math.random()*tg.length)],'tira')}
+   mk(count-2,'tira')}
   table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};
   lives=3;lastCaught=0;camX=-3;parts=[];fx=[];
   attach(0,-.7,0);st='swing';
   $('card').classList.remove('on');hud();setHint('');
-  const nP_=phones.some(p=>p.kind==='phone'),d=DISHES[lvl];$('iLvl').textContent=`שלב ${lvl+1}`;$('iBig').textContent=d.e;$('iName').textContent=d.n;$('iNote').innerHTML=(nP_?'📱 זהירות: הודעות מהעבודה! חכו שהטלפון ייעלם ואז קופצים<br>':'')+'🍰 תפסו את הטירמיסו – על חשבון הבית';
+  const nP_=phones.some(p=>p.kind==='phone'),d=DISHES[lvl];$('iLvl').textContent=`שלב ${lvl+1}`;$('iBig').textContent=d.e;$('iName').textContent=d.n;$('iNote').innerHTML=(nP_?'📱 זהירות: הודעות מהעבודה! חכו שהטלפון ייעלם ואז קופצים':'')+'';
   $('intro').classList.add('on');st='intro';
 }
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){p.t0=clock}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
+function startBonus(){
+  const x0=man.x;st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:9,vy:2,from:swings.length-1,t:0};
+  table.cx=table.x=x0+52;goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];
+  for(let i=0;i<18;i++){const gx=x0+5+i*2.4;goods.push({x:gx,y:5.8+Math.sin(i*.7+rnd(0,1))*3.2,e:E[i%E.length],got:false})}
+  setHint('החזיקו כדי לעלות · אספו כמה שיותר מנות!');hud()}
 function hud(){
   const d=DISHES[lvl];$('prize').innerHTML=`שלב ${lvl+1} · פרס: ${d.e} <b>${d.n}</b>`;
-  $('prog').textContent=`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
+  $('prog').textContent=gotTira?`בונוס: ${bonusN} מנות`:`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
   $('lives').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);
 }
 function setHint(t){const h=$('hint');if(t){h.firstChild.textContent=t;h.style.opacity=1}else h.style.opacity=0}
@@ -197,9 +202,10 @@ function burst(x,y,n,cols,sp=5){for(let i=0;i<n;i++){const a=rnd(0,Math.PI*2),v=
 let chargeT=-1;
 cv.addEventListener('pointerdown',e=>{
   audio();
+  if(st==='bonus'){hold=true;cv.setPointerCapture(e.pointerId);return}
   if(st!=='swing')return;chargeT=0;cv.setPointerCapture(e.pointerId);
 });
-const release=()=>{
+const release=()=>{hold=false;
   if(st!=='swing'||chargeT<0)return;const pw=Math.min(1,chargeT/.9);chargeT=-1;
   const s=swings[cur],p=end(s),nx=swings[cur+1],dh=nx?Math.max(0,end(nx).y-p.y):0,v=Math.max(6.5+dh*1.4,s.L*Math.abs(s.om)/SQ*REL)*(.72+.56*pw),ang=s.om>0?Math.max(.35,Math.min(1,s.th)):.6;
   man={mode:'fly',x:p.x,y:p.y,vx:v*Math.cos(ang),vy:v*Math.sin(ang),from:cur,t:0};
@@ -218,7 +224,7 @@ function shareImage(){
   x.fillStyle='#8a5a2b';x.fillRect(645,880,20,170);x.fillRect(570,1040,170,12);
   x.fillStyle='#fff';x.strokeStyle='#c9d3dc';x.lineWidth=4;x.beginPath();x.roundRect(500,860,310,30,12);x.fill();x.stroke();
   x.beginPath();x.ellipse(655,850,140,34,0,0,7);x.fill();x.stroke();
-  x.textAlign='center';x.textBaseline='bottom';x.font='230px sans-serif';x.fillText(d.e,655,870);if(gotTira){x.font='120px sans-serif';x.fillText('🍰',790,880)}
+  x.textAlign='center';x.textBaseline='bottom';x.font='230px sans-serif';x.fillText(d.e,655,870);
   x.fillStyle='#c67a3a';x.fillRect(270,880,200,26);x.fillRect(285,880,18,170);x.fillRect(437,880,18,170);x.fillRect(270,690,22,190);x.fillRect(270,690,110,24);
   if(ok(IM.sit)){const im=IM.sit,f=1.45;x.drawImage(im,370-112*f,895-220*f,im.naturalWidth*f,im.naturalHeight*f)}
   // texts
@@ -227,13 +233,13 @@ function shareImage(){
   x.fillStyle='rgba(255,253,246,.95)';x.beginPath();x.roundRect(140,300,800,250,40);x.fill();
   x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`${d.n}!`,Wd/2,395);
   x.fillStyle='#f2a541';x.font='80px sans-serif';x.fillText('★'.repeat(lives)+'☆'.repeat(3-lives),Wd/2,480);
-  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`עברתי את שלב ${lvl+1} · ${album.filter(n=>DISHES.some(d=>d.n===n)).length}/${DISHES.length} מנות`,Wd/2,530);
+  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`עברתי את שלב ${lvl+1} · ${album.filter(n=>DISHES.some(d=>d.n===n)).length}/${DISHES.length} מנות`+(gotTira?` · בונוס ${bonusN}`:''),Wd/2,530);
   return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/png')}),'image/png'));
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=`🌳 עברתי את שלב ${lvl+1} ב"מנדנדה לנדנדה" וזכיתי ב${d.e} ${d.n} ${'⭐'.repeat(lives)}\nבואו לשחק: https://silly-app.github.io/nadneda/`;
+  const d=DISHES[lvl],text=`🌳 עברתי את שלב ${lvl+1} ב"מנדנדה לנדנדה" וזכיתי ב${d.e} ${d.n} ${'⭐'.repeat(lives)}${gotTira?` + ${bonusN} מנות בונוס`:''}\nבואו לשחק: https://silly-app.github.io/nadneda/`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
@@ -253,7 +259,7 @@ function showCard(win){
   if(win){if(!album.includes(d.n)){album.push(d.n);try{localStorage.setItem('tzAlbum5',JSON.stringify(album))}catch(e){}}
     try{localStorage.setItem('tzLvl',(lvl+1)%DISHES.length)}catch(e){}
     $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
-    $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.textContent='+ 🍰 טירמיסו על חשבון הבית';$('cSub').append(t)}
+    $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.style.fontSize='17px';t.textContent=`בונוס: אספת ${bonusN} מנות בדרך`;$('cSub').append(t)}
     go.textContent='הבא';go.dataset.a='next';
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
@@ -273,13 +279,20 @@ function update(dt){
     s.th+=s.om*dt;
   });
   phones.forEach(p=>{
-    const on=!p.done&&(p.kind==='phone'?(st!=='menu'&&(cur<p.gap||st==='intro'||(clock-p.t0)%p.per<p.onT)):(p.t0>0&&clock>=p.t0&&clock<p.t0+p.dur));p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
-    if(on&&!p.on&&p.kind==='tira'){const [sx]=S(p.x,0);if(sx>-60&&sx<W+60)snd('tira')}if(on&&!p.on&&p.kind==='phone'){const [sx]=S(p.x,0);if(sx>-40&&sx<W+40)snd('msg')}p.on=on});
+    const on=!p.done&&(p.kind==='phone'?(st!=='menu'&&(cur<p.gap||st==='intro'||(clock-p.t0)%p.per<p.onT)):st!=='menu');p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
+    if(on&&!p.on&&p.kind==='phone'){const [sx]=S(p.x,0);if(sx>-40&&sx<W+40)snd('msg')}p.on=on});
+  if(st==='bonus'){
+    man.vy+=(hold?24:-G)*dt;man.vy=Math.max(-8,Math.min(8,man.vy));man.x+=man.vx*dt;man.y+=man.vy*dt;
+    if(man.y<1.8){man.y=1.8;man.vy=Math.max(0,man.vy)}if(man.y>10.5){man.y=10.5;man.vy=Math.min(0,man.vy)}
+    if(Math.random()<.6)parts.push({x:man.x-.6,y:man.y,vx:-2,vy:0,life:.5,c:'rgba(255,230,150,.9)'});
+    for(const g of goods){if(g.got)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<1.2){g.got=true;bonusN++;snd('grab');pop(g.x,g.y+.8,'+1','#e2453a');burst(g.x,g.y,8,['#ffd23f','#fff','#ff6b4a']);hud()}}
+    if(man.x>=table.cx-5){const T=.9;st='fly';hold=false;setHint('');man.from=swings.length-1;man.t=0;man.vx=(table.cx-man.x)/T;man.vy=(table.y-man.y)/T+.5*G*T}
+  }
   if(st==='fly'){
     man.t+=dt;
     for(const p of phones){if(p.done||p.a<.5)continue;const d=Math.hypot(man.x-p.x,man.y-p.y);
       if(p.kind==='phone'&&d<1.25){pop(p.x,p.y+1.4,'הודעה מהעבודה…','#e2453a');snd('msg');fall();break}
-      if(p.kind==='tira'&&d<1.5){p.done=true;gotTira=true;lives=Math.min(3,lives+1);hud();snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);pop(p.x,p.y+1.5,'טירמיסו על חשבון הבית!','#7a4a22')}}
+      if(p.kind==='tira'&&d<1.5){p.done=true;gotTira=true;snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);startBonus();break}}
     if(st!=='fly')return;
     {const n=swings[man.from+1],e=n?end(n):{x:table.cx,y:table.y};{const dx=e.x-man.x,dy=e.y-man.y,d=Math.hypot(dx,dy);if(d<6&&d>.1){const a=12*(1-d/6)+4;man.vx+=dx/d*a*dt;man.vy+=dy/d*a*dt}}}
     man.vy-=G*dt;man.x+=man.vx*dt;man.y+=man.vy*dt;
@@ -344,7 +357,7 @@ function drawTable(){
   ctx.fillStyle='#8a5a2b';ctx.fillRect(tx-.06*k,ty,.12*k,gy-ty);ctx.fillRect(tx-.5*k,gy-.08*k,1*k,.08*k);
   ctx.fillStyle='#fff';ctx.strokeStyle='#c9d3dc';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(tx-.9*k,ty-.14*k,1.8*k,.2*k,.08*k);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.ellipse(tx,ty-.2*k,.6*k,.15*k,0,0,7);ctx.fill();ctx.stroke();
-  ctx.font=`${Math.round(.85*k*(st==='won'?1.25:1))}px sans-serif`;ctx.textBaseline='bottom';ctx.fillText(DISHES[lvl].e,tx,ty-.15*k+Math.sin(clock*3)*.05*k);if(gotTira){ctx.font=`${Math.round(.55*k)}px sans-serif`;ctx.fillText('🍰',tx+.65*k,ty-.12*k)}ctx.textBaseline='alphabetic';
+  ctx.font=`${Math.round(.85*k*(st==='won'?1.25:1))}px sans-serif`;ctx.textBaseline='bottom';ctx.fillText(DISHES[lvl].e,tx,ty-.15*k+Math.sin(clock*3)*.05*k);ctx.textBaseline='alphabetic';
   // chair (seat at table.cx, table.y)
   ctx.fillStyle='#c67a3a';ctx.strokeStyle='#8a5a2b';ctx.lineWidth=2;
   ctx.fillRect(cx-.55*k,cy,1.1*k,.16*k);ctx.fillRect(cx-.5*k,cy,.1*k,gy-cy);ctx.fillRect(cx+.4*k,cy,.1*k,gy-cy);
@@ -364,12 +377,13 @@ function draw(){
       ctx.beginPath();ctx.moveTo(-.15*k,-.94*k);ctx.lineTo(0,-.75*k);ctx.lineTo(.15*k,-.94*k);ctx.fill();
       ctx.fillStyle='#1d2b3a';ctx.font=`${Math.round(.3*k)}px "Varela Round",sans-serif`;ctx.fillText('💬 העבודה: דחוף!',0,-1.23*k);
       ctx.fillStyle='#e2453a';ctx.beginPath();ctx.arc(.42*k,-.45*k,.17*k,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(.22*k)}px sans-serif`;ctx.fillText('1',.42*k,-.44*k)}
-    else{const b=Math.sin(clock*4)*.08*k;ctx.fillStyle='rgba(255,240,170,.85)';ctx.beginPath();ctx.arc(0,b,.75*k,0,7);ctx.fill();ctx.font=`${Math.round(1*k)}px sans-serif`;ctx.fillText('🍰',0,b+.04*k);
-      ctx.font=`bold ${Math.round(.3*k)}px "Varela Round",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText('על חשבון הבית',0,b-1*k);ctx.fillStyle='#7a4a22';ctx.fillText('על חשבון הבית',0,b-1*k)}
+    else{const b=Math.sin(clock*4)*.08*k;ctx.fillStyle='rgba(255,240,170,.85)';ctx.beginPath();ctx.arc(0,b,.75*k,0,7);ctx.fill();ctx.font=`${Math.round(1*k)}px sans-serif`;ctx.fillText('🍰',0,b+.04*k);}
     ctx.restore();ctx.textBaseline='alphabetic'});
   if(st==='swing'||st==='intro'){const s=swings[cur],e=end(s);drawMan(e.x,e.y,-s.th,'sit');
     if(chargeT>=0){const pw=Math.min(1,chargeT/.9),[x,y]=S(e.x,e.y+1.2);ctx.lineWidth=7;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(x,y,.85*ppm,0,7);ctx.stroke();
       ctx.strokeStyle=pw<.5?'#5cb443':pw<.85?'#f2a541':'#e2453a';ctx.beginPath();ctx.arc(x,y,.85*ppm,-Math.PI/2,-Math.PI/2+pw*Math.PI*2);ctx.stroke()}}
+  if(goods.length){ctx.textAlign='center';ctx.textBaseline='middle';for(const g of goods){if(g.got)continue;const [x,y]=S(g.x,g.y+Math.sin(clock*3+g.x)*.15);if(x<-60||x>W+60)continue;ctx.fillStyle='rgba(255,255,255,.75)';circ(x,y,.62*ppm);ctx.font=`${Math.round(.85*ppm)}px sans-serif`;ctx.fillText(g.e,x,y+.03*ppm)}ctx.textBaseline='alphabetic'}
+  if(st==='bonus')drawMan(man.x,man.y,Math.atan2(-man.vy,man.vx)*.6,'fly');
   else if(st==='fly')drawMan(man.x,man.y,Math.atan2(-man.vy,man.vx)*.8,'fly');
   else if(st==='fallen')drawMan(man.x,0,0,'crash');
   else if(st==='won')drawMan(table.cx,table.y+.1,0,'sit');
