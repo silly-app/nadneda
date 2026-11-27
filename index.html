@@ -155,7 +155,7 @@ function build(n){
     x+=rnd(6.2,7.6)+lvl*.25;
   }
   phones=[];gotTira=false;{const gaps=[];for(let g=3;g<count-1;g++)gaps.push(g);gaps.sort(()=>Math.random()-.5);
-   const nP=Math.random()<.5+lvl*.06?2:1,mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:(a.px+b.px)/2,y:(a.py-a.L+b.py-b.L)/2+(kind==='tira'?2.6:1.8),t0:-1,dur:kind==='tira'?2.8:1.8,n:0,a:0,done:false})};
+   const nP=Math.random()<.5+lvl*.06?2:1,mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.62,y:(a.py-a.L+b.py-b.L)/2+(kind==='tira'?2.6:1.8),t0:-1,dur:kind==='tira'?2.8:1.8,n:0,a:kind==='phone'?1:0,on:kind==='phone',done:false})};
    for(let k=0;k<nP&&k<gaps.length;k++)mk(gaps[k],'phone');
    const tg=[2,...gaps.slice(nP)].filter(g=>g<count-1&&!phones.some(p=>p.gap===g));if(tg.length)mk(tg[Math.floor(Math.random()*tg.length)],'tira')}
   table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};
@@ -165,7 +165,7 @@ function build(n){
   const d=DISHES[lvl];$('iBig').textContent=d.e;$('iName').textContent=d.n;$('iLvl').textContent=`שלב ${lvl+1} · ${swings.length} נדנדות`;
   $('intro').classList.add('on');st='intro';setTimeout(()=>{$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')},2000);
 }
-function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap===i&&!p.done&&p.n<(p.kind==='phone'?2:1)&&p.t0<clock){p.n++;p.t0=clock+(p.kind==='phone'?.6:.3)}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
+function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock+2.2}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
 function hud(){
   const d=DISHES[lvl];$('prize').innerHTML=`שלב ${lvl+1} · פרס: ${d.e} <b>${d.n}</b>`;
   $('prog').textContent=`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
@@ -253,8 +253,8 @@ function update(dt){
     else{const E=.5*(s.L*s.om)**2+G*s.L*(1-Math.cos(s.th)),Et=G*s.L*(1-Math.cos(.35));if(E<Et)s.om+=Math.sign(s.om||1)*.4*dt;else s.om*=1-.6*dt}
     s.th+=s.om*dt;
   });
-  phones.forEach(p=>{const on=!p.done&&p.t0>0&&clock>=p.t0&&clock<p.t0+p.dur;p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
-    if(on&&!p.on){const [sx]=S(p.x,0);if(sx>-60&&sx<W+60)snd(p.kind==='phone'?'msg':'tira')}p.on=on});
+  phones.forEach(p=>{const on=!p.done&&(p.kind==='phone'?(p.t0<0||clock<p.t0):(p.t0>0&&clock>=p.t0&&clock<p.t0+p.dur));p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
+    if(on&&!p.on&&p.kind==='tira'){const [sx]=S(p.x,0);if(sx>-60&&sx<W+60)snd('tira')}if(!on&&p.on&&p.kind==='phone')snd('msg');p.on=on});
   if(st==='fly'){
     man.t+=dt;
     for(const p of phones){if(p.done||p.a<.5)continue;const d=Math.hypot(man.x-p.x,man.y-p.y);
@@ -342,6 +342,7 @@ function draw(){
       ctx.fillStyle='#fff';ctx.strokeStyle='#c9d3dc';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-1.1*k,-1.55*k,2.2*k,.62*k,.25*k);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(-.15*k,-.94*k);ctx.lineTo(0,-.75*k);ctx.lineTo(.15*k,-.94*k);ctx.fill();
       ctx.fillStyle='#1d2b3a';ctx.font=`${Math.round(.3*k)}px "Varela Round",sans-serif`;ctx.fillText('💬 העבודה: דחוף!',0,-1.23*k);
+      if(p.t0>0){const left=Math.max(0,p.t0-clock);ctx.fillStyle='#1f5a2e';ctx.font=`bold ${Math.round(.32*k)}px "Varela Round",sans-serif`;ctx.fillText(`נעלם עוד ${left.toFixed(1)}`,0,.85*k)}
       ctx.fillStyle='#e2453a';ctx.beginPath();ctx.arc(.42*k,-.45*k,.17*k,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(.22*k)}px sans-serif`;ctx.fillText('1',.42*k,-.44*k)}
     else{const b=Math.sin(clock*4)*.08*k;ctx.fillStyle='rgba(255,240,170,.85)';ctx.beginPath();ctx.arc(0,b,.75*k,0,7);ctx.fill();ctx.font=`${Math.round(1*k)}px sans-serif`;ctx.fillText('🍰',0,b+.04*k);
       ctx.font=`bold ${Math.round(.3*k)}px "Varela Round",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText('על חשבון הבית',0,b-1*k);ctx.fillStyle='#7a4a22';ctx.fillText('על חשבון הבית',0,b-1*k)}
