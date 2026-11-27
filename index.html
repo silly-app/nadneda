@@ -29,6 +29,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .box{background:#fffdf6;border-radius:24px;padding:14px 26px 16px;text-align:center;width:min(380px,82vw);box-shadow:0 14px 40px rgba(0,0,0,.25)}
 .big{font-size:52px;line-height:1.1}
 .start{padding:18px 22px 20px}
+.demo{position:relative;width:170px;height:170px;margin:6px auto 0}
+.dring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dring circle{fill:none;stroke-width:10;stroke-linecap:round}.dring .bg{stroke:#e8eef3}
+.dring .fg{stroke:#5cb443;stroke-dasharray:315;stroke-dashoffset:315;animation:dfill 3.6s infinite}
+@keyframes dfill{0%,12%{stroke-dashoffset:315;stroke:#5cb443}40%{stroke:#f2a541}58%,64%{stroke-dashoffset:60;stroke:#f2a541}65%,100%{stroke-dashoffset:315}}
+.dman{position:absolute;left:30px;top:26px;width:110px;animation:djump 3.6s infinite}
+@keyframes djump{0%,64%{transform:translate(0,0) rotate(0);opacity:1}82%{transform:translate(60px,-34px) rotate(15deg);opacity:1}90%,100%{transform:translate(100px,-14px) rotate(25deg);opacity:0}}
+.dhand{position:absolute;right:-6px;bottom:-4px;font-size:40px;animation:dpress 3.6s infinite}
+@keyframes dpress{0%,8%{transform:scale(1)}12%,62%{transform:scale(.8) translateY(6px)}66%,100%{transform:scale(1)}}
+.caps{position:relative;height:30px;margin-top:8px;font-size:19px;color:#1f5a2e}
+.caps span{position:absolute;inset:0;opacity:0}
+.c1{animation:cap1 3.6s infinite}.c2{animation:cap2 3.6s infinite}.c3{animation:cap3 3.6s infinite;color:#e2453a}
+@keyframes cap1{0%,8%{opacity:0}12%,34%{opacity:1}38%,100%{opacity:0}}
+@keyframes cap2{0%,36%{opacity:0}40%,60%{opacity:1}63%,100%{opacity:0}}
+@keyframes cap3{0%,62%{opacity:0}66%,96%{opacity:1}100%{opacity:0}}
 .st-t{font-size:34px;color:#1f5a2e;line-height:1.1}
 .st-img{width:130px;height:auto;margin:6px auto 0;display:block}
 .st-s{font-size:20px;color:#e2453a;margin:6px 0 10px}
@@ -77,13 +92,22 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 <div class="hint" id="hint" style="opacity:0"><span>החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
 <div class="card on" id="start"><div class="box start">
   <div class="st-t">מנדנדה לנדנדה</div>
-  <img src="sit.webp" alt="" class="st-img">
   <div class="st-s">עזרו ליקיר להגיע לארוחת הבוקר!</div>
+  <div class="demo" aria-hidden="true">
+    <svg viewBox="0 0 120 120" class="dring"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg"/></svg>
+    <img src="sit.webp" alt="" class="dman">
+    <div class="dhand">👆</div>
+  </div>
+  <div class="caps"><span class="c1">1. לוחצים ומחזיקים</span><span class="c2">2. העוצמה מתמלאת</span><span class="c3">3. עוזבים בזמן – וקופצים!</span></div>
+  <button id="next1">הבא</button>
+</div></div>
+<div class="card" id="start2"><div class="box start">
+  <div class="st-t" style="font-size:28px">בדרך לארוחת הבוקר</div>
   <div class="st-r">
-    <div class="rl"><i class="ring2"></i><span>החזק – העיגול מתמלא, עזוב וקפוץ</span></div>
-    <div class="rl"><i>📱</i><span>הודעה מהעבודה? חכה שתיעלם</span></div>
-    <div class="rl"><i>🍰</i><span>טירמיסו? תפוס ותקבל לב</span></div>
-    <div class="rl"><i>🍳</i><span>הגיעו לשולחן וקבלו מנה</span></div>
+    <div class="rl"><i>📱</i><span>הודעה מהעבודה? חכה שתיעלם ואז קפוץ</span></div>
+    <div class="rl"><i>🍰</i><span>טירמיסו על חשבון הבית? תפוס ותקבל לב</span></div>
+    <div class="rl"><i>❤️</i><span>יש 3 לבבות. נפלת? ממשיכים מאותה נדנדה</span></div>
+    <div class="rl"><i>🍳</i><span>הגיעו לשולחן וקבלו את המנה</span></div>
   </div>
   <button id="play">שחק</button>
 </div></div>
@@ -342,7 +366,6 @@ function draw(){
       ctx.fillStyle='#fff';ctx.strokeStyle='#c9d3dc';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-1.1*k,-1.55*k,2.2*k,.62*k,.25*k);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(-.15*k,-.94*k);ctx.lineTo(0,-.75*k);ctx.lineTo(.15*k,-.94*k);ctx.fill();
       ctx.fillStyle='#1d2b3a';ctx.font=`${Math.round(.3*k)}px "Varela Round",sans-serif`;ctx.fillText('💬 העבודה: דחוף!',0,-1.23*k);
-      if(p.t0>0){const left=Math.max(0,p.t0-clock);ctx.fillStyle='#1f5a2e';ctx.font=`bold ${Math.round(.32*k)}px "Varela Round",sans-serif`;ctx.fillText(`נעלם עוד ${left.toFixed(1)}`,0,.85*k)}
       ctx.fillStyle='#e2453a';ctx.beginPath();ctx.arc(.42*k,-.45*k,.17*k,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(.22*k)}px sans-serif`;ctx.fillText('1',.42*k,-.44*k)}
     else{const b=Math.sin(clock*4)*.08*k;ctx.fillStyle='rgba(255,240,170,.85)';ctx.beginPath();ctx.arc(0,b,.75*k,0,7);ctx.fill();ctx.font=`${Math.round(1*k)}px sans-serif`;ctx.fillText('🍰',0,b+.04*k);
       ctx.font=`bold ${Math.round(.3*k)}px "Varela Round",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText('על חשבון הבית',0,b-1*k);ctx.fillStyle='#7a4a22';ctx.fillText('על חשבון הבית',0,b-1*k)}
@@ -368,7 +391,8 @@ function draw(){
 let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.7:1);last=t;update(dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
-$('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
+$('next1').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('start2').classList.add('on')});
+$('play').addEventListener('click',()=>{audio();$('start2').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
 </script>
 </body>
