@@ -101,13 +101,14 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 </div></div>
 <div class="card" id="tip"><div class="box">
   <div class="st-t" style="font-size:28px">רגע!</div>
-  <div class="st-s" style="color:#1d2b3a">ללחיצה יש עוצמה: ככל שמחזיקים יותר – קופצים חזק יותר</div>
-  <div class="demo" aria-hidden="true">
+  <div class="st-s" id="tipS" style="color:#1d2b3a">ללחיצה יש עוצמה: ככל שמחזיקים יותר – קופצים חזק יותר</div>
+  <div class="big" id="tipPh" style="font-size:110px;display:none">📱</div>
+  <div class="demo" id="tipDemo" aria-hidden="true">
     <svg viewBox="0 0 120 120" class="dring"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg"/></svg>
     <img src="sit.webp" alt="" class="dman">
     <div class="dhand">👆</div>
   </div>
-  <div class="caps"><span class="c1">1. לוחצים ומחזיקים</span><span class="c2">2. העוצמה מתמלאת</span><span class="c3">3. עוזבים בזמן – וקופצים!</span></div>
+  <div class="caps" id="tipCaps"><span class="c1">1. לוחצים ומחזיקים</span><span class="c2">2. העוצמה מתמלאת</span><span class="c3">3. עוזבים בזמן – וקופצים!</span></div>
   <button id="tipOk">הבנתי</button>
 </div></div>
 <div class="card" id="intro"><div class="box"><div class="sub" id="iLvl" style="font-size:20px;color:#1f5a2e"></div><div class="big" id="iBig" style="font-size:84px"></div><div class="ttl" id="iName" style="font-size:28px"></div><div class="sub" id="iNote" style="font-size:16px;line-height:1.5;margin-top:10px;color:#1d2b3a"></div><button id="startLvl">התחל</button></div></div>
@@ -130,7 +131,7 @@ const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
-let paused=false,tipShown=false,fingerY=null,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
+let paused=false,tipShown=false,phoneTip=false,fingerY=null,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum5')||'[]')}catch(e){}
 lvl=0;
 
@@ -213,7 +214,8 @@ cv.addEventListener('pointerdown',e=>{
   audio();
   if(st==='bonus'){hold=true;fingerY=e.clientY;cv.setPointerCapture(e.pointerId);return}
   if(st!=='swing'||paused)return;
-  if(!tipShown){tipShown=true;paused=true;$('tip').classList.add('on');const ok=$('tipOk');ok.disabled=true;ok.style.opacity=.35;setTimeout(()=>{ok.disabled=false;ok.style.opacity=1},1500);return}
+  const ph_=phones.find(p=>p.kind==='phone'&&p.gap===cur&&!p.done);
+  if(!tipShown||(ph_&&!phoneTip)){const isPh=tipShown;if(isPh)phoneTip=true;tipShown=true;paused=true;$('tipS').textContent=isPh?'הודעה מהעבודה! אם קופצים כשהטלפון שם – נופלים. חכו שייעלם ורק אז קפצו':'ללחיצה יש עוצמה: ככל שמחזיקים יותר – קופצים חזק יותר';$('tipPh').style.display=isPh?'':'none';$('tipDemo').style.display=$('tipCaps').style.display=isPh?'none':'';$('tip').classList.add('on');const ok=$('tipOk');ok.disabled=true;ok.style.opacity=.35;setTimeout(()=>{ok.disabled=false;ok.style.opacity=1},1500);return}
   chargeT=0;cv.setPointerCapture(e.pointerId);
 });
 const release=()=>{hold=false;
