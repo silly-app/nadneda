@@ -202,11 +202,11 @@ function startBonus(){
   for(let i=1;i<=6;i++)goods.push({x:x0+17+i*2.3,y:C(y0+up*i*.55),e:E[k++%E.length],got:false});
   for(let i=1;i<=6;i++)goods.push({x:x0+30.8+i*2.3,y:C(y0+up*3.3-up*i*.75),e:E[k++%E.length],got:false});
   for(let i=1;i<=6;i++)goods.push({x:x0+44.6+i*2.3,y:C(y0-up*1.2+up*i*.5),e:E[k++%E.length],got:false});}
-  else{const nPh=[0,0,1,2,3][lvl],slots=[3,5,7,9].slice(0,nPh);
-    for(let i=1;i<=12;i++){const gx=x0+15.5+i*2.3,uy=C(y0+Math.min(3.4,i*.85)),ly=C(y0-Math.min(2.6,i*.65));
-      goods.push({x:gx,y:uy,e:'⭐',v:3,got:false});goods.push({x:gx,y:ly,e:E[k++%E.length],got:false});
-      if(slots.includes(i))goods.push({x:gx+1.15,y:uy,e:'📱',bad:1,got:false})}
-    for(let i=1;i<=6;i++){const gx=x0+43.1+i*2.3,t=i/6;goods.push({x:gx,y:C(y0+3.4-(3.4)*t),e:'⭐',v:3,got:false});goods.push({x:gx,y:C(y0-2.6+2.6*t),e:E[k++%E.length],got:false})}}
+  else{const rich=Math.random()<.5?1:-1,uY=i=>C(y0+Math.min(3.4,i*.85)),lY=i=>C(y0-Math.min(2.6,i*.65)),add=(x,y)=>goods.push({x,y,e:E[k++%E.length],got:false});
+    for(let i=1;i<=12;i++){const gx=x0+15.5+i*2.3;
+      if(rich>0){add(gx,uY(i));if(i>2)add(gx+1.15,uY(i+.5));if(i%3===0)add(gx,lY(i))}
+      else{add(gx,lY(i));if(i>2)add(gx+1.15,lY(i+.5));if(i%3===0)add(gx,uY(i))}}
+    for(let i=1;i<=6;i++){const gx=x0+43.1+i*2.3,t=i/6;add(gx,C(y0+(rich>0?3.4:-2.6)*(1-t)))}}
   setHint('');hud()}
 function hud(){
   const d=DISHES[lvl];$('prize').innerHTML=`שלב ${lvl+1} · ${d.e} <b>${d.n}</b>`;
