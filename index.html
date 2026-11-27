@@ -28,6 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .card.on{opacity:1;pointer-events:auto}
 .box{background:#fffdf6;border-radius:24px;padding:14px 26px 16px;text-align:center;width:min(380px,82vw);box-shadow:0 14px 40px rgba(0,0,0,.25)}
 .big{font-size:52px;line-height:1.1}
+.quote{font-size:18px;color:#1d2b3a;margin-top:4px;line-height:1.4}.qby{font-size:14px;color:#5a6b7c}.bete{font-size:24px;color:#e2453a;margin-top:6px}
 .start{padding:18px 22px 20px}
 .demo{position:relative;width:170px;height:170px;margin:6px auto 0}
 .dring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -111,7 +112,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   </div>
   <button id="play">שחק</button>
 </div></div>
-<div class="card" id="intro"><div class="box"><div class="sub">הפרס בשלב הזה</div><div class="big" id="iBig"></div><div class="ttl" id="iName"></div><div class="sub" id="iLvl"></div></div></div>
+<div class="card" id="intro"><div class="box"><div class="big" id="iBig" style="font-size:84px"></div><div class="ttl" id="iName" style="font-size:28px"></div><button id="startLvl">התחל</button></div></div>
 <div id="shot"><img id="shotImg" alt="תמונת המנה"><div>לחיצה ארוכה על התמונה כדי לשמור או לשלוח בוואטסאפ</div><button id="shotX">סגור</button></div>
 <div class="toast" id="toast"></div>
 <div class="card" id="card"><div class="box">
@@ -125,6 +126,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const QUOTES=['גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','קיש אישי – כי לפעמים מגיע לך משהו רק שלך','מי צריך את פריז כשיש את הפארק הלאומי?','ירוק כמו הפארק, רך כמו בוקר של שישי','ניו יורק? יש לנו את הבורסה ברמת גן','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','מתנדנדים, קופצים, ואוכלים. ככה זה אצלנו','קצת יוון באמצע רמת גן. אופה!'];
 const DISHES=[{e:'🥐',n:'בוקר חפיף'},{e:'🥧',n:'קיש אישי'},{e:'🥞',n:'טוסט צרפתי'},{e:'🥑',n:'אבוקדו טוסט'},{e:'🥚',n:'ניו יורק בנדיקט'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🍽️',n:'בוקר נדנדה'},{e:'🫒',n:'היווניה'}];
 const G=10,REL=1.7,FEET=.9,MPM=135,SPM=62.5,HW=.76;
 const IM={};let loaded=0;
@@ -186,8 +188,8 @@ function build(n){
   lives=3;lastCaught=0;camX=-3;parts=[];fx=[];
   attach(0,-.7,0);st='swing';
   $('card').classList.remove('on');hud();setHint('');
-  const d=DISHES[lvl];$('iBig').textContent=d.e;$('iName').textContent=d.n;$('iLvl').textContent=`שלב ${lvl+1} · ${swings.length} נדנדות`;
-  $('intro').classList.add('on');st='intro';setTimeout(()=>{$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')},2000);
+  const d=DISHES[lvl];$('iBig').textContent=d.e;$('iName').textContent=d.n;
+  $('intro').classList.add('on');st='intro';
 }
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock+2.2}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
 function hud(){
@@ -258,7 +260,7 @@ function showCard(win){
   if(win){if(!album.includes(d.n)){album.push(d.n);try{localStorage.setItem('tzAlbum',JSON.stringify(album))}catch(e){}}
     try{localStorage.setItem('tzLvl',(lvl+1)%DISHES.length)}catch(e){}
     $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
-    $('cTitle').textContent=`${d.n} – בתיאבון!`;$('cSub').textContent=lives===3?'בלי נפילה אחת!':`נפלת ${3-lives} ${3-lives===1?'פעם':'פעמים'} בדרך`;if(gotTira)$('cSub').textContent+=' · + 🍰 טירמיסו על חשבון הבית';
+    $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='– יקיר';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.textContent='+ 🍰 טירמיסו על חשבון הבית';$('cSub').append(t)}
     go.textContent='לשלב הבא';go.dataset.a='next';
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
@@ -391,6 +393,7 @@ function draw(){
 let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.7:1);last=t;update(dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
+$('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')});
 $('next1').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('start2').classList.add('on')});
 $('play').addEventListener('click',()=>{audio();$('start2').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
