@@ -213,7 +213,7 @@ cv.addEventListener('pointerdown',e=>{
   audio();
   if(st==='bonus'){hold=true;fingerY=e.clientY;cv.setPointerCapture(e.pointerId);return}
   if(st!=='swing'||paused)return;
-  if(!tipShown){tipShown=true;paused=true;$('tip').classList.add('on');return}
+  if(!tipShown){tipShown=true;paused=true;$('tip').classList.add('on');const ok=$('tipOk');ok.disabled=true;ok.style.opacity=.35;setTimeout(()=>{ok.disabled=false;ok.style.opacity=1},1500);return}
   chargeT=0;cv.setPointerCapture(e.pointerId);
 });
 const release=()=>{hold=false;
@@ -413,7 +413,7 @@ function draw(){
 let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.85:1);last=t;update(paused?0:dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
-$('tipOk').addEventListener('click',()=>{$('tip').classList.remove('on');setTimeout(()=>{paused=false},150)});
+$('tipOk').addEventListener('click',()=>{if($('tipOk').disabled)return;$('tip').classList.remove('on');setTimeout(()=>{paused=false},150)});
 $('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')});
 $('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
