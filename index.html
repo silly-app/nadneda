@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>מנדנדה לנדנדה</title>
-<meta property="og:title" content="מנדנדה לנדנדה">
+<title>מתנדנדים</title>
+<meta property="og:title" content="מתנדנדים">
 <meta property="og:description" content="קופצים מנדנדה לנדנדה עד המנה">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 @keyframes cap1{0%,8%{opacity:0}12%,34%{opacity:1}38%,100%{opacity:0}}
 @keyframes cap2{0%,36%{opacity:0}40%,60%{opacity:1}63%,100%{opacity:0}}
 @keyframes cap3{0%,62%{opacity:0}66%,96%{opacity:1}100%{opacity:0}}
-.st-t{font-size:34px;color:#1f5a2e;line-height:1.1}
+.st-pre{font-size:16px;color:#e2453a;margin-bottom:4px}.st-t{font-size:34px;color:#1f5a2e;line-height:1.1}
 .st-img{width:130px;height:auto;margin:6px auto 0;display:block}
 .st-s{font-size:20px;color:#e2453a;margin:6px 0 10px}
 .st-r{display:flex;flex-direction:column;gap:7px;font-size:16px;color:#1d2b3a;text-align:right;margin:0 auto;max-width:300px}
@@ -94,8 +94,9 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 </div>
 <div class="hint" id="hint" style="opacity:0"><span>החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
 <div class="card on" id="start"><div class="box start">
-  <div class="st-t">מנדנדה לנדנדה</div>
-  <div class="st-s">קופצים מנדנדה לנדנדה עד ארוחת הבוקר!</div>
+  <div class="st-pre">מועדון ארוחת הבוקר מציג</div>
+  <div class="st-t" style="font-size:40px">מתנדנדים</div>
+  <div class="st-s" style="font-size:17px;color:#5a6b7c">בחסות העם הצרפתי</div>
   <img src="sit.webp" alt="" style="width:112px;margin:2px 0 4px">
   <button id="play">שחק</button>
 </div></div>
@@ -202,7 +203,7 @@ function startBonus(){
   for(let i=1;i<=6;i++)goods.push({x:x0+44.6+i*2.3,y:Math.max(2.4,Math.min(10,y0-up*1.2+up*i*.5)),e:E[k++%E.length],got:false});
   setHint('');hud()}
 function hud(){
-  const d=DISHES[lvl];$('prize').innerHTML=`שלב ${lvl+1} · פרס: ${d.e} <b>${d.n}</b>`;
+  const d=DISHES[lvl];$('prize').innerHTML=`שלב ${lvl+1} · ${d.e} <b>${d.n}</b>`;
   $('prog').textContent=gotTira?`בונוס: ${bonusN} מנות`:`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
   $('lives').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);
 }
@@ -246,7 +247,7 @@ function shareImage(){
   if(ok(IM.sit)){const im=IM.sit,f=1.45;x.drawImage(im,370-112*f,895-220*f,im.naturalWidth*f,im.naturalHeight*f)}
   // texts
   x.textBaseline='alphabetic';x.fillStyle='#fff';x.strokeStyle='#1f5a2e';x.lineWidth=14;x.lineJoin='round';
-  x.font='bold 84px "Varela Round",sans-serif';x.strokeText('מנדנדה לנדנדה',Wd/2,120);x.fillText('מנדנדה לנדנדה',Wd/2,120);
+  x.font='bold 84px "Varela Round",sans-serif';x.strokeText('מתנדנדים',Wd/2,120);x.fillText('מתנדנדים',Wd/2,120);
   x.fillStyle='rgba(255,253,246,.95)';x.beginPath();x.roundRect(140,300,800,250,40);x.fill();
   x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`${d.n}!`,Wd/2,395);
   x.fillStyle='#f2a541';x.font='80px sans-serif';x.fillText('★'.repeat(lives)+'☆'.repeat(3-lives),Wd/2,480);
@@ -256,7 +257,7 @@ function shareImage(){
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=`🌳 עברתי את שלב ${lvl+1} ב"מנדנדה לנדנדה" וזכיתי ב${d.e} ${d.n} ${'⭐'.repeat(lives)}${gotTira?` + ${bonusN} מנות בונוס`:''}\nבואו לשחק: https://silly-app.github.io/nadneda/`;
+  const d=DISHES[lvl],text=`🌳 עברתי את שלב ${lvl+1} ב"מתנדנדים" וזכיתי ב${d.e} ${d.n} ${'⭐'.repeat(lives)}${gotTira?` + ${bonusN} מנות בונוס`:''}\nבואו לשחק: https://silly-app.github.io/nadneda/`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
@@ -278,6 +279,8 @@ function showCard(win){
     $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
     $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.style.fontSize='17px';t.textContent=`בונוס: אספת ${bonusN} מנות בדרך`;$('cSub').append(t)}
     go.textContent='הבא';go.dataset.a='next';
+    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').textContent='🎉 🎉 🎉';$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי בדיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='שחק שוב';
+      let n=0;const cf=setInterval(()=>{burst(camX+rnd(2,W/ppm-2),rnd(6,11),26,['#ff6b4a','#ffd23f','#7ac74f','#5ec0f5','#f78fb3','#fff'],8);if(n%3===0)snd('win');if(++n>10)clearInterval(cf)},350)}
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
   
