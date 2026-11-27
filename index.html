@@ -30,6 +30,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .big{font-size:52px;line-height:1.1}
 .quote{font-size:18px;color:#1d2b3a;margin-top:4px;line-height:1.4}.qby{font-size:14px;color:#5a6b7c}.bete{font-size:24px;color:#e2453a;margin-top:6px}
 .start{padding:18px 22px 20px}
+.card .box{box-sizing:border-box;height:min(470px,86vh);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 22px 20px}.card .box>*{flex:none}.card .box>.caps,.card .box>.btns,.card .box>.sub,.card .box>.ttl{align-self:stretch}.card .box>button,.card .box>.btns{margin-top:auto}#startLvl{font-size:22px;padding:12px 46px}.btns.row2 button{font-size:20px;padding:12px 10px}.card .box>:first-child{margin-top:auto}
 .demo{position:relative;width:170px;height:170px;margin:6px auto 0}
 .dring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .dring circle{fill:none;stroke-width:10;stroke-linecap:round}.dring .bg{stroke:#e8eef3}
@@ -118,7 +119,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const QUOTES=['גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','קיש אישי – כי לפעמים מגיע לך משהו רק שלך','מי צריך את פריז כשיש את הפארק הלאומי?','ירוק כמו הפארק, רך כמו בוקר של שישי','ניו יורק? יש לנו את הבורסה ברמת גן','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','מתנדנדים, קופצים, ואוכלים. ככה זה אצלנו','קצת יוון באמצע רמת גן. אופה!'];
 const DISHES=[{e:'🥐',n:'בוקר חפיף'},{e:'🥧',n:'קיש אישי'},{e:'🥞',n:'טוסט צרפתי'},{e:'🥑',n:'אבוקדו טוסט'},{e:'🥚',n:'ניו יורק בנדיקט'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🍽️',n:'בוקר נדנדה'},{e:'🫒',n:'היווניה'}];
-const G=10,REL=1.7,FEET=.9,MPM=135,SPM=62.5,HW=.76;
+const G=10,GS=16,SQ=Math.sqrt(GS/G),REL=1.7,FEET=.9,MPM=135,SPM=62.5,HW=.76;
 const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
@@ -200,7 +201,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 const release=()=>{
   if(st!=='swing'||chargeT<0)return;const pw=Math.min(1,chargeT/.9);chargeT=-1;
-  const s=swings[cur],p=end(s),nx=swings[cur+1],dh=nx?Math.max(0,end(nx).y-p.y):0,v=Math.max(6.5+dh*1.4,s.L*Math.abs(s.om)*REL)*(.72+.56*pw),ang=s.om>0?Math.max(.35,Math.min(1,s.th)):.6;
+  const s=swings[cur],p=end(s),nx=swings[cur+1],dh=nx?Math.max(0,end(nx).y-p.y):0,v=Math.max(6.5+dh*1.4,s.L*Math.abs(s.om)/SQ*REL)*(.72+.56*pw),ang=s.om>0?Math.max(.35,Math.min(1,s.th)):.6;
   man={mode:'fly',x:p.x,y:p.y,vx:v*Math.cos(ang),vy:v*Math.sin(ang),from:cur,t:0};
   if(cur===swings.length-1){const T=1;man.vx=(table.cx-p.x)/T;man.vy=(table.y-p.y)/T+.5*G*T}
   s.om*=.6;st='fly';snd('jump');setHint('');
@@ -266,9 +267,9 @@ function update(dt){
   swings.forEach((s,i)=>{
     if(s.mv)s.px=s.bx+Math.sin(clock*.9+s.ph)*s.mv;
     const own=st==='swing'&&i===cur;
-    s.om+=-(G/s.L)*Math.sin(s.th)*dt;
-    if(own){const E=.5*(s.L*s.om)**2+G*s.L*(1-Math.cos(s.th)),Et=G*s.L*(1-Math.cos(1.05));if(E<Et)s.om+=Math.sign(s.om||1)*1.2*dt;else s.om*=1-.3*dt}
-    else{const E=.5*(s.L*s.om)**2+G*s.L*(1-Math.cos(s.th)),Et=G*s.L*(1-Math.cos(.35));if(E<Et)s.om+=Math.sign(s.om||1)*.4*dt;else s.om*=1-.6*dt}
+    s.om+=-(GS/s.L)*Math.sin(s.th)*dt;
+    if(own){const E=.5*(s.L*s.om)**2+GS*s.L*(1-Math.cos(s.th)),Et=GS*s.L*(1-Math.cos(1.05));if(E<Et)s.om+=Math.sign(s.om||1)*1.2*SQ*dt;else s.om*=1-.3*dt}
+    else{const E=.5*(s.L*s.om)**2+GS*s.L*(1-Math.cos(s.th)),Et=GS*s.L*(1-Math.cos(.35));if(E<Et)s.om+=Math.sign(s.om||1)*.4*SQ*dt;else s.om*=1-.6*dt}
     s.th+=s.om*dt;
   });
   phones.forEach(p=>{
@@ -383,7 +384,7 @@ function draw(){
     ctx.globalAlpha=1});
 }
 let last=performance.now();
-function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.7:1);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.85:1);last=t;update(dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
 $('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')});
 $('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
