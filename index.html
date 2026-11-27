@@ -184,16 +184,16 @@ function build(n){
    if(lvl===2){gaps.sort((x,y)=>x-y)}if(lvl===4){gaps.sort((x,y)=>x-y);gaps.splice(0,gaps.length,3,5,7,...gaps.filter(g=>![3,5,7].includes(g)))}
    for(let k=0;k<nP&&k<gaps.length;k++)mk(gaps[k],'phone');
    }
-  x+=2;table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};{const ls=swings[count-1],sy=ls.py-ls.L;phones.push({kind:'tira',gap:count-1,x:ls.px+(table.cx-ls.px)*.62,y:Math.max(sy,table.y)+2.6,t0:-1,dur:0,n:0,a:0,on:false,done:false})}
+  x+=4;table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};{const ls=swings[count-1],sy=ls.py-ls.L;phones.push({kind:'tira',gap:count-1,x:ls.px+(table.cx-ls.px)*.66,y:Math.max(sy,table.y)+2.6,t0:-1,dur:0,n:0,a:0,on:false,done:false})}
   lives=3;lastCaught=0;camX=-3;parts=[];fx=[];
   attach(0,-.7,0);st='swing';
   $('card').classList.remove('on');hud();setHint('');
-  const nP_=phones.some(p=>p.kind==='phone'),d=DISHES[lvl];$('iLvl').textContent=`שלב ${lvl+1}`;$('iBig').textContent=d.e;$('iName').textContent=d.n;$('iNote').innerHTML=(nP_?'📱 זהירות: הודעות מהעבודה! חכו שהטלפון ייעלם ואז קופצים':'')+'';
+  const nP_=phones.some(p=>p.kind==='phone'),d=DISHES[lvl];$('iLvl').textContent=`שלב ${lvl+1}`;$('iBig').textContent=d.e;$('iName').textContent=d.n;$('iNote').innerHTML='';
   $('intro').classList.add('on');st='intro';
 }
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
 function startBonus(){
-  const x0=man.x,y0=Math.max(4.5,Math.min(7,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:9,vy:0,from:swings.length-1,t:0,y0,free:x0+17};
+  const x0=man.x,y0=Math.max(3,Math.min(9.5,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:9,vy:0,from:swings.length-1,t:0,y0,free:x0};
   table.cx=table.x=x0+72;goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
   for(let i=0;i<9;i++)goods.push({x:x0+3+i*1.6,y:y0,e:E[k++%E.length],got:false});
   const up=Math.random()<.5?1:-1;
@@ -206,7 +206,7 @@ function hud(){
   $('prog').textContent=gotTira?`בונוס: ${bonusN} מנות`:`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
   $('lives').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);
 }
-function setHint(t){const h=$('hint');if(t){h.firstChild.textContent=t;h.style.opacity=1}else h.style.opacity=0}
+function setHint(t){t='';const h=$('hint');if(t){h.firstChild.textContent=t;h.style.opacity=1}else h.style.opacity=0}
 function pop(x,y,txt,col,big){fx.push({x,y,txt,col,big,t:0})}
 function burst(x,y,n,cols,sp=5){for(let i=0;i<n;i++){const a=rnd(0,Math.PI*2),v=rnd(1,sp);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+2,life:1.2,c:cols[i%cols.length]})}}
 
@@ -224,7 +224,7 @@ const release=()=>{hold=false;
   if(st!=='swing'||chargeT<0)return;const pw=Math.min(1,chargeT/.9);chargeT=-1;
   const s=swings[cur],p=end(s),nx=swings[cur+1],dh=nx?Math.max(0,end(nx).y-p.y):0,v=Math.max(6.5+dh*1.4,s.L*Math.abs(s.om)/SQ*REL)*(.72+.56*pw),ang=s.om>0?Math.max(.35,Math.min(1,s.th)):.6;
   man={mode:'fly',x:p.x,y:p.y,vx:v*Math.cos(ang),vy:v*Math.sin(ang),from:cur,t:0};
-  const tr=phones.find(q=>q.kind==='tira'&&!q.done);if(cur===swings.length-1&&tr&&pw>.3){const T=.75;man.vx=(tr.x-p.x)/T;man.vy=(tr.y-p.y)/T+.5*G*T;man.toTira=1}
+  const tr=phones.find(q=>q.kind==='tira'&&!q.done);if(cur===swings.length-1&&tr&&pw>.45){const T=.85;man.vx=(tr.x-p.x)/T;man.vy=(tr.y-p.y)/T+.5*G*T;man.toTira=1}
   else if(cur===swings.length-1){const T=1;man.vx=(table.cx-p.x)/T;man.vy=(table.y-p.y)/T+.5*G*T}
   s.om*=.6;st='fly';snd('jump');setHint('');
 };
@@ -299,7 +299,7 @@ function update(dt){
     const on=!p.done&&(p.kind==='phone'?(st!=='menu'&&(cur<p.gap||st==='intro'||p.t0<0||clock-p.t0<p.onT)):st!=='menu');p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
     if(on&&!p.on&&p.kind==='phone'){const [sx]=S(p.x,0);if(sx>-40&&sx<W+40)snd('msg')}p.on=on});
   if(st==='bonus'){
-    if(man.x<man.free){man.y+=(man.y0-man.y)*Math.min(1,dt*6);man.vy=0}else{if(!man.told){man.told=1;setHint('גררו את האצבע למעלה ולמטה ☝️')}if(hold&&fingerY!=null){const ty=Math.max(2,Math.min(10.5,dragM0+(dragY0-fingerY)/ppm*1.3));man.vy=Math.max(-7,Math.min(7,(ty-man.y)*5))}else man.vy*=1-3*dt}man.x+=man.vx*dt;man.y+=man.vy*dt;
+    {if(hold&&fingerY!=null){const ty=Math.max(2,Math.min(10.5,dragM0+(dragY0-fingerY)/ppm*1.3));man.vy=Math.max(-7,Math.min(7,(ty-man.y)*5))}else man.vy*=1-3*dt}man.x+=man.vx*dt;man.y+=man.vy*dt;
     if(man.y<1.8){man.y=1.8;man.vy=Math.max(0,man.vy)}if(man.y>10.5){man.y=10.5;man.vy=Math.min(0,man.vy)}
     if(Math.random()<.6)parts.push({x:man.x-.6,y:man.y,vx:-2,vy:0,life:.5,c:'rgba(255,230,150,.9)'});
     for(const g of goods){if(g.got)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<1.2){g.got=true;bonusN++;snd('grab');pop(g.x,g.y+.8,'+1','#e2453a');burst(g.x,g.y,8,['#ffd23f','#fff','#ff6b4a']);hud()}}
@@ -309,7 +309,7 @@ function update(dt){
     man.t+=dt;
     for(const p of phones){if(p.done||p.a<.5)continue;const d=Math.hypot(man.x-p.x,man.y-p.y);
       if(p.kind==='phone'&&d<1.25){pop(p.x,p.y+1.4,'הודעה מהעבודה…','#e2453a');snd('msg');fall();break}
-      if(p.kind==='tira'&&d<2){p.done=true;gotTira=true;snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);startBonus();break}}
+      if(p.kind==='tira'&&d<2.3){p.done=true;gotTira=true;snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);startBonus();break}}
     if(st!=='fly')return;
     {const n=swings[man.from+1],e=n?end(n):{x:table.cx,y:table.y};{const dx=e.x-man.x,dy=e.y-man.y,d=Math.hypot(dx,dy);if(!man.toTira&&d<6&&d>.1){const a=12*(1-d/6)+4;man.vx+=dx/d*a*dt;man.vy+=dy/d*a*dt}}}
     man.vy-=G*dt;man.x+=man.vx*dt;man.y+=man.vy*dt;
