@@ -32,7 +32,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .st-t{font-size:34px;color:#1f5a2e;line-height:1.1}
 .st-img{width:130px;height:auto;margin:6px auto 0;display:block}
 .st-s{font-size:20px;color:#e2453a;margin:6px 0 10px}
-.st-r{display:flex;flex-direction:column;gap:4px;font-size:16px;color:#1d2b3a}
+.st-r{display:flex;flex-direction:column;gap:7px;font-size:16px;color:#1d2b3a;text-align:right;margin:0 auto;max-width:300px}
+.rl{display:flex;align-items:center;gap:10px}.rl i{flex:none;width:32px;height:32px;display:grid;place-items:center;font-style:normal;font-size:24px}
+.ring2{border-radius:50%;background:conic-gradient(#5cb443 0 30%,#f2a541 30% 70%,#e8eef3 70%);-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px);animation:fill 1.6s linear infinite}
+@keyframes fill{0%{transform:rotate(-90deg)}100%{transform:rotate(270deg)}}
+.st-img{width:110px!important}
 #play{font-size:22px;padding:12px 46px;margin-top:14px}
 .mute{pointer-events:auto;border:0;font:inherit;cursor:pointer;margin:0;min-height:0;box-shadow:0 2px 8px rgba(20,60,100,.15);color:inherit;padding:6px 12px}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
@@ -75,7 +79,12 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="st-t">מנדנדה לנדנדה</div>
   <img src="sit.webp" alt="" class="st-img">
   <div class="st-s">עזרו ליקיר להגיע לארוחת הבוקר!</div>
-  <div class="st-r"><span>👆 החזק ועזוב לקפיצה</span><span>🍳 הגיעו לשולחן וקבלו מנה</span></div>
+  <div class="st-r">
+    <div class="rl"><i class="ring2"></i><span>החזק – העיגול מתמלא, עזוב וקפוץ</span></div>
+    <div class="rl"><i>📱</i><span>הודעה מהעבודה? חכה שתיעלם</span></div>
+    <div class="rl"><i>🍰</i><span>טירמיסו? תפוס ותקבל לב</span></div>
+    <div class="rl"><i>🍳</i><span>הגיעו לשולחן וקבלו מנה</span></div>
+  </div>
   <button id="play">שחק</button>
 </div></div>
 <div class="card" id="intro"><div class="box"><div class="sub">הפרס בשלב הזה</div><div class="big" id="iBig"></div><div class="ttl" id="iName"></div><div class="sub" id="iLvl"></div></div></div>
