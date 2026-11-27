@@ -28,6 +28,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .card.on{opacity:1;pointer-events:auto}
 .box{background:#fffdf6;border-radius:24px;padding:14px 26px 16px;text-align:center;width:min(380px,82vw);box-shadow:0 14px 40px rgba(0,0,0,.25)}
 .big{font-size:52px;line-height:1.1}
+.start{padding:18px 22px 20px}
+.st-t{font-size:34px;color:#1f5a2e;line-height:1.1}
+.st-img{width:130px;height:auto;margin:6px auto 0;display:block}
+.st-s{font-size:20px;color:#e2453a;margin:6px 0 10px}
+.st-r{display:flex;flex-direction:column;gap:4px;font-size:16px;color:#1d2b3a}
+#play{font-size:22px;padding:12px 46px;margin-top:14px}
 .mute{pointer-events:auto;border:0;font:inherit;cursor:pointer;margin:0;min-height:0;box-shadow:0 2px 8px rgba(20,60,100,.15);color:inherit;padding:6px 12px}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
 .wa{background:#25d366;color:#fff;box-shadow:0 4px 0 #1a9e4b;padding:10px 30px}
@@ -64,6 +70,13 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="grp"><div class="pill" id="lives"></div><button class="pill mute" id="mute" aria-label="מוזיקה">🔊</button></div>
 </div>
 <div class="hint" id="hint" style="opacity:0"><span>החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
+<div class="card on" id="start"><div class="box start">
+  <div class="st-t">מנדנדה לנדנדה</div>
+  <img src="sit.webp" alt="" class="st-img">
+  <div class="st-s">עזרו ליקיר להגיע לארוחת הבוקר!</div>
+  <div class="st-r"><span>👆 החזק ועזוב לקפיצה</span><span>🍳 הגיעו לשולחן וקבלו מנה</span></div>
+  <button id="play">שחק</button>
+</div></div>
 <div class="card" id="intro"><div class="box"><div class="sub">הפרס בשלב הזה</div><div class="big" id="iBig"></div><div class="ttl" id="iName"></div><div class="sub" id="iLvl"></div></div></div>
 <div id="shot"><img id="shotImg" alt="תמונת המנה"><div>לחיצה ארוכה על התמונה כדי לשמור או לשלוח בוואטסאפ</div><button id="shotX">סגור</button></div>
 <div class="toast" id="toast"></div>
@@ -322,7 +335,8 @@ function draw(){
 }
 let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.7:1);last=t;update(dt);draw();requestAnimationFrame(loop)}
-build(lvl);requestAnimationFrame(loop);
+st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
+$('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
 </script>
 </body>
