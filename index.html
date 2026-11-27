@@ -30,6 +30,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .big{font-size:52px;line-height:1.1}
 .quote{font-size:18px;color:#1d2b3a;margin-top:4px;line-height:1.4}.qby{font-size:14px;color:#5a6b7c}.bete{font-size:24px;color:#e2453a;margin-top:6px}
 .start{padding:18px 22px 20px}
+.box.start{background:linear-gradient(180deg,#fff8e8 0%,#fffdf6 55%);border:3px solid #f2d9a6}
+.op-club{font-size:14px;color:#8a5a2b;background:#fbe7c2;border-radius:999px;padding:4px 14px;letter-spacing:.5px}
+.op-pres{font-size:13px;color:#a07a55;margin:5px 0 0;letter-spacing:3px}
+.op-title{font-size:46px;line-height:1.05;color:#1f5a2e;text-shadow:0 3px 0 #cfe6b8;margin:2px 0 0}
+.op-swing{position:relative;width:150px;height:112px;margin:12px 0 0}
+.op-arm{position:absolute;left:50%;top:0;width:0;height:100%;transform-origin:50% 0;animation:opsw 2.6s ease-in-out infinite}
+.op-arm i{position:absolute;top:0;width:2px;height:74px;background:#b98a4a}.op-arm i:first-child{left:-34px}.op-arm i:nth-child(2){left:32px}
+.op-arm b{position:absolute;top:72px;left:-40px;width:80px;height:7px;border-radius:4px;background:#e8b84a;box-shadow:0 2px 0 #b9862a}
+.op-arm img{position:absolute;top:16px;left:-40px;width:82px}
+.op-swing:before{content:'';position:absolute;top:-3px;left:5px;right:5px;height:6px;border-radius:3px;background:#8a5a2b}
+@keyframes opsw{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+.op-spon{font-size:14px;color:#6b7a88;font-style:italic;margin-top:6px}
 .card .box{box-sizing:border-box;width:min(320px,84vw);height:min(370px,76vh);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 22px 20px}.card .box>*{flex:none}.card .box>.caps,.card .box>.btns,.card .box>.sub,.card .box>.ttl{align-self:stretch}.card .box>button,.card .box>.btns{margin-top:auto}#startLvl,#tipOk{font-size:22px;padding:12px 46px}.btns.row2 button{font-size:20px;padding:12px 10px}.card .box>:first-child{margin-top:auto}
 .demo{position:relative;width:170px;height:170px;margin:6px auto 0}#tip .demo{zoom:.72}#iNote:empty{display:none}.card .box>button,.card .box>.btns{margin-bottom:4px}#tipS{font-size:18px!important}
 .dring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -94,10 +106,11 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 </div>
 <div class="hint" id="hint" style="opacity:0"><span>החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
 <div class="card on" id="start"><div class="box start">
-  <div class="st-pre">מועדון ארוחת הבוקר מציג</div>
-  <div class="st-t" style="font-size:40px">מתנדנדים</div>
-  <div class="st-s" style="font-size:17px;color:#5a6b7c">בחסות העם הצרפתי</div>
-  <img src="sit.webp" alt="" style="width:112px;margin:2px 0 4px">
+  <div class="op-club">☕ מועדון ארוחת הבוקר ☕</div>
+  <div class="op-pres">מציג</div>
+  <div class="op-title">מתנדנדים</div>
+  <div class="op-swing" aria-hidden="true"><div class="op-arm"><i></i><i></i><b></b><img src="sit.webp" alt=""></div></div>
+  <div class="op-spon">בחסות העם הצרפתי 🇫🇷</div>
   <button id="play">שחקי</button>
 </div></div>
 <div class="card" id="tip"><div class="box">
