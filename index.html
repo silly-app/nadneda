@@ -97,7 +97,7 @@ const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
-let tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
+let phones=[],tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum')||'[]')}catch(e){}
 try{lvl=+localStorage.getItem('tzLvl')||0}catch(e){}
 
@@ -115,6 +115,7 @@ function snd(type){
   if(!AC)return;const t=AC.currentTime;
   if(type==='jump'){const o=tone(300,t,.45,'sine',.3,null,950);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=14;lg.gain.value=25;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+.45)}
   else if(type==='grab'){tone(520,t,.12,'triangle',.3,null,880);tone(880,t+.1,.18,'triangle',.25,null,660)}
+  else if(type==='ring'){for(let i=0;i<6;i++){tone(i%2?1320:1100,t+i*.07,.06,'square',.08)}}
   else if(type==='fall'){tone(420,t,.6,'sawtooth',.12,null,110)}
   else if(type==='win'){const o=tone(170,t,.7,'sine',.35,null,150);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+.7);
     [523,659,784,1047,1319].forEach((f,i)=>tone(f,t+.6+i*.09,.35,'triangle',.22))}
@@ -142,6 +143,8 @@ function build(n){
     swings.push({px:x,bx:x,py,L,th:rnd(-.4,.4),om:0,ph:rnd(0,6),mv:0});
     x+=rnd(6.2,7.6)+lvl*.25;
   }
+  phones=[];const pc=Math.min(.75,.35+lvl*.08);
+  for(let i=3;i<count-1;i++){if(Math.random()<pc){const a=swings[i],b=swings[i+1];phones.push({x:(a.px+b.px)/2,y:(a.py-a.L+b.py-b.L)/2+1.8,ph:rnd(0,3.4),on:false,a:0,rang:false})}}
   table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};
   lives=3;lastCaught=0;camX=-3;parts=[];fx=[];
   attach(0,-.7,0);st='swing';
@@ -237,8 +240,12 @@ function update(dt){
     else{const E=.5*(s.L*s.om)**2+G*s.L*(1-Math.cos(s.th)),Et=G*s.L*(1-Math.cos(.35));if(E<Et)s.om+=Math.sign(s.om||1)*.4*dt;else s.om*=1-.6*dt}
     s.th+=s.om*dt;
   });
+  phones.forEach(p=>{const T=(clock+p.ph)%3.6,on=T<1.9;p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
+    if(on&&!p.on){const [sx]=S(p.x,0);if(sx>-60&&sx<W+60)snd('ring')}p.on=on});
   if(st==='fly'){
     man.t+=dt;
+    for(const p of phones){if(p.a>.5&&Math.hypot(man.x-p.x,man.y-p.y)<1.25){pop(p.x,p.y+1.4,'שיחה מהעבודה!','#e2453a');snd('ring');fall();break}}
+    if(st!=='fly')return;
     {const n=swings[man.from+1],e=n?end(n):{x:table.cx,y:table.y};{const dx=e.x-man.x,dy=e.y-man.y,d=Math.hypot(dx,dy);if(d<6&&d>.1){const a=12*(1-d/6)+4;man.vx+=dx/d*a*dt;man.vy+=dy/d*a*dt}}}
     man.vy-=G*dt;man.x+=man.vx*dt;man.y+=man.vy*dt;
     if(Math.random()<.4)parts.push({x:man.x-.6,y:man.y,vx:-1,vy:0,life:.5,c:'rgba(255,255,255,.9)'});
@@ -315,6 +322,11 @@ function draw(){
   const sk=shake>0?(Math.random()-.5)*shake*22:0,sk2=shake>0?(Math.random()-.5)*shake*14:0;
   ctx.setTransform(DPR,0,0,DPR,sk*DPR,sk2*DPR);
   drawBG();swings.forEach(drawSwing);drawTable();
+  phones.forEach(p=>{if(p.a<.02)return;const [x,y]=S(p.x,p.y),k=ppm,sh=Math.sin(clock*40)*.06*k*p.a;ctx.save();ctx.globalAlpha=p.a;ctx.translate(x+sh,y);ctx.rotate(Math.sin(clock*30)*.12);
+    ctx.strokeStyle='rgba(226,69,58,.7)';ctx.lineWidth=3;for(let r=1;r<=2;r++){ctx.beginPath();ctx.arc(0,0,(.55+r*.28+((clock*1.5)%.3))*k,-.7,.7);ctx.stroke();ctx.beginPath();ctx.arc(0,0,(.55+r*.28+((clock*1.5)%.3))*k,Math.PI-.7,Math.PI+.7);ctx.stroke()}
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.round(1.2*k)}px sans-serif`;ctx.fillText('📱',0,0);
+    ctx.rotate(-Math.sin(clock*30)*.12);ctx.font=`bold ${Math.round(.34*k)}px "Varela Round",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText('העבודה',0,-.95*k);ctx.fillStyle='#e2453a';ctx.fillText('העבודה',0,-.95*k);
+    ctx.restore();ctx.textBaseline='alphabetic'});
   if(st==='swing'||st==='intro'){const s=swings[cur],e=end(s);drawMan(e.x,e.y,-s.th,'sit');
     if(chargeT>=0){const pw=Math.min(1,chargeT/.9),[x,y]=S(e.x,e.y+1.2);ctx.lineWidth=7;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(x,y,.85*ppm,0,7);ctx.stroke();
       ctx.strokeStyle=pw<.5?'#5cb443':pw<.85?'#f2a541':'#e2453a';ctx.beginPath();ctx.arc(x,y,.85*ppm,-Math.PI/2,-Math.PI/2+pw*Math.PI*2);ctx.stroke()}}
