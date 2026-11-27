@@ -96,12 +96,12 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="grp"><div class="pill" id="prize"></div><div class="pill" id="prog"></div></div>
   <div class="grp"><div class="pill" id="lives"></div><button class="pill mute" id="mute" aria-label="מוזיקה">🔊</button></div>
 </div>
-<div class="hint" id="hint" style="opacity:0"><span>החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
+<div class="hint" id="hint" style="opacity:0"><span>מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
 <div class="card on" id="start"><div class="box start">
   <div class="op-title">מתנדנדים</div>
   <canvas id="opc" aria-hidden="true"></canvas>
   <div class="op-spon">בחסות מועדון ארוחת הבוקר</div>
-  <button id="play">שחקי</button>
+  <button id="play">יאללה, משחקים</button>
 </div></div>
 <div class="card" id="tip"><div class="box">
   <div class="st-t" style="font-size:28px">רגע!</div>
@@ -115,7 +115,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="caps" id="tipCaps"><span class="c1">1. לוחצים ומחזיקים</span><span class="c2">2. העוצמה מתמלאת</span><span class="c3">3. עוזבים בזמן – וקופצים!</span></div>
   <button id="tipOk">הבנתי</button>
 </div></div>
-<div class="card" id="intro"><div class="box"><div class="sub" id="iLvl" style="font-size:20px;color:#1f5a2e"></div><div class="big" id="iBig" style="font-size:104px;margin:6px 0"></div><div class="ttl" id="iName" style="font-size:30px"></div><div class="sub" id="iNote" style="font-size:16px;line-height:1.5;margin-top:10px;color:#1d2b3a"></div><button id="startLvl">התחילי</button></div></div>
+<div class="card" id="intro"><div class="box"><div class="sub" id="iLvl" style="font-size:20px;color:#1f5a2e"></div><div class="big" id="iBig" style="font-size:104px;margin:6px 0"></div><div class="ttl" id="iName" style="font-size:30px"></div><div class="sub" id="iNote" style="font-size:16px;line-height:1.5;margin-top:10px;color:#1d2b3a"></div><button id="startLvl">מתחילים</button></div></div>
 <div id="shot"><img id="shotImg" alt="תמונת המנה"><div>לחיצה ארוכה על התמונה כדי לשמור או לשלוח בוואטסאפ</div><button id="shotX">סגור</button></div>
 <div class="toast" id="toast"></div>
 <div class="card" id="card"><div class="box">
@@ -123,7 +123,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="stars" id="cStars"></div>
   <div class="ttl" id="cTitle"></div>
   <div class="sub" id="cSub"></div>
-  <div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">שתפי</button></div>
+  <div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">לשתף</button></div>
 </div></div>
 <script>
 {
@@ -135,7 +135,7 @@ const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
-let bnc={t:-9,k:1},paused=false,tipShown=false,phoneTip=false,tiraTip=false,fingerY=null,dragY0=0,dragM0=0,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
+let combo=0,bnc={t:-9,k:1},paused=false,tipShown=false,phoneTip=false,tiraTip=false,fingerY=null,dragY0=0,dragM0=0,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum5')||'[]')}catch(e){}
 lvl=0;
 
@@ -198,20 +198,18 @@ function build(n){
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
 function startBonus(){
   const x0=man.x,y0=Math.max(5.5,Math.min(6.5,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:9,vy:0,from:swings.length-1,t:0,y0,free:x0};
-  goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
+  combo=0;goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
   const C=y=>Math.max(2.5,Math.min(10.2,y)),PI=Math.PI,B=t=>Math.sin(PI*t),add=(x,y)=>goods.push({x,y:C(y),e:E[k++%E.length],got:false});
   const curve=(xa,xb,f)=>{let px=xa,py=f(0),acc=0;for(let i=1;i<=300;i++){const t=i/300,x=xa+(xb-xa)*t,y=f(t);acc+=Math.hypot(x-px,y-py);px=x;py=y;if(acc>=1.15){acc-=1.15;add(x,y)}}};
-  let x=x0+2,y=y0;const sg=()=>Math.random()<.5?1:-1;
-  curve(x,x+8,()=>y);x+=8;
-  {const s=sg();curve(x,x+14,t=>y+s*3*B(t));curve(x,x+14,t=>y-s*1.6*B(t));x+=14}
-  {const ny=y+sg()*1.4;const y1=y;curve(x,x+5,t=>y1+(ny-y1)*(.5-.5*Math.cos(PI*t)));y=ny;x+=5}
-  {const y1=y;curve(x,x+16,t=>y1+3*B(t));curve(x,x+16,()=>y1);curve(x,x+16,t=>y1-2.7*B(t));x+=16}
-  curve(x,x+4,()=>y);x+=4;
-  {const s=sg(),y1=y;curve(x,x+16,t=>y1+s*(2.2*B(t)+1.3*Math.sin(4*PI*t)*B(t)));curve(x,x+16,t=>y1-s*2.2*B(t));x+=16}
-  {const y1=y,up=y1<6.2?1:-1;curve(x,x+8,t=>y1+up*2.6*Math.sin(PI/2*t));
-   curve(x+8,x+16,t=>y1+up*2.6*Math.cos(PI/2*t)+up*1.6*B(t));curve(x+8,x+16,t=>y1+up*2.6*Math.cos(PI/2*t)-up*1.6*B(t));
-   curve(x,x+16,t=>y1-up*2*B(t));x+=16}
-  curve(x,x+6,()=>y);x+=6;
+  let x=x0+2,y=y0;const sg=()=>Math.random()<.5?1:-1,seg=(len,f)=>{const xa=x,y1=y;curve(xa,xa+len,t=>f(t,y1));x+=len;y=f(1,y1)};
+  seg(6,(t,b)=>b);
+  {const s1=sg();seg(14,(t,b)=>b+s1*2.2*Math.sin(2*PI*t))}
+  {const s1=y<6?1:-1;for(let k2=0;k2<3;k2++){seg(3,(t,b)=>b);seg(1.6,(t,b)=>b+s1*1.3*t)}seg(5,(t,b)=>b-s1*3.9*(.5-.5*Math.cos(PI*t)))}
+  seg(3,(t,b)=>b);
+  {const s1=sg();seg(15,(t,b)=>{const u=(t*3)%1;return b+s1*2.4*(u<.5?u*2:2-u*2)})}
+  {const s1=y<6?-1:1;seg(12,(t,b)=>b-s1*2.8*Math.sin(PI*t))}
+  {seg(12,(t,b)=>b+1.6*Math.sin(3*PI*t)*Math.sin(PI*t))}
+  seg(5,(t,b)=>b);
   table.cx=table.x=x+8;
   setHint('');hud()}
 function hud(){
@@ -281,7 +279,7 @@ function fall(){
   st='fallen';man.mode='crash';man.y=0;if(!tutLeft)lives--;snd('fall');shake=.3;burst(man.x,.2,14,['#d8c8a0','#b9a57a']);pop(man.x,2.6,'אוי!','#e2453a');hud();
   setTimeout(()=>{
     if(lives<=0){showCard(false);return}
-    attach(lastCaught,-.7,0);st='swing';if(!tutLeft)setHint('החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר');hud();
+    attach(lastCaught,-.7,0);st='swing';if(!tutLeft)setHint('מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר');hud();
   },1300);
 }
 function showCard(win){
@@ -291,7 +289,7 @@ function showCard(win){
     $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
     $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.style.fontSize='17px';t.textContent=`בונוס: ${bonusN} נקודות`;$('cSub').append(t)}
     go.textContent='הבא';go.dataset.a='next';
-    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').textContent='🎉 🎉 🎉';$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='שחקי שוב';
+    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').textContent='🎉 🎉 🎉';$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='עוד סיבוב';
       let n=0;const cf=setInterval(()=>{burst(camX+rnd(2,W/ppm-2),rnd(6,11),26,['#ff6b4a','#ffd23f','#7ac74f','#5ec0f5','#f78fb3','#fff'],8);if(n%3===0)snd('win');if(++n>10)clearInterval(cf)},350)}
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
@@ -317,7 +315,7 @@ function update(dt){
     {if(hold&&fingerY!=null){const ty=Math.max(2,Math.min(10.5,dragM0+(dragY0-fingerY)/ppm*1.3));man.vy=Math.max(-7,Math.min(7,(ty-man.y)*5))}else man.vy*=1-3*dt}man.x+=man.vx*dt;man.y+=man.vy*dt;
     if(man.y<1.8){man.y=1.8;man.vy=Math.max(0,man.vy)}if(man.y>10.5){man.y=10.5;man.vy=Math.min(0,man.vy)}
     if(Math.random()<.6)parts.push({x:man.x-.6,y:man.y,vx:-2,vy:0,life:.5,c:'rgba(255,230,150,.9)'});
-    for(const g of goods){if(g.got)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<(g.bad?.95:1.2)){g.got=true;if(g.bad){bonusN=Math.max(0,bonusN-5);snd('msg');shake=.25;pop(g.x,g.y+.8,'דחוף! −5 נקודות','#e2453a')}else{const v=g.v||1;bonusN+=v;snd(v>1?'tira':'grab');pop(g.x,g.y+.8,'+'+v,v>1?'#c98a00':'#e2453a');burst(g.x,g.y,v>1?16:8,['#ffd23f','#fff','#ff6b4a'])}hud()}}
+    for(const g of goods){if(!g.got&&!g.miss&&g.x<man.x-1.3){g.miss=1;if(combo>=3)pop(man.x,man.y-1.2,'פספוס','#7a8794');combo=0}if(g.got||g.miss)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<(g.bad?.95:1.2)){g.got=true;if(g.bad){bonusN=Math.max(0,bonusN-5);snd('msg');shake=.25;pop(g.x,g.y+.8,'דחוף! −5 נקודות','#e2453a')}else{const v=g.v||1;bonusN+=v;combo++;if(AC){const t=AC.currentTime;tone(440*Math.pow(2,Math.min(combo,30)/12),t,.12,'triangle',.22)}if(combo%10===0){bonusN+=5;snd('tira');pop(man.x,man.y+1.9,`רצף ${combo}!`,'#c98a00');pop(g.x,g.y+.8,'+5','#c98a00')}else pop(g.x,g.y+.8,'+'+v,'#e2453a');burst(g.x,g.y,v>1?16:8,['#ffd23f','#fff','#ff6b4a'])}hud()}}
     if(man.x>=table.cx-5){const T=.9;st='fly';hold=false;setHint('');man.from=swings.length-1;man.t=0;man.vx=(table.cx-man.x)/T;man.vy=(table.y-man.y)/T+.5*G*T}
   }
   if(st==='fly'){
@@ -335,7 +333,7 @@ function update(dt){
       if(t<.25||t>1.3)continue;const cx=s.px+dx*t,cy=s.py+dy*t;
       if(Math.hypot(man.x-cx,man.y-cy)<1.9){
         const th=Math.atan2(man.x-s.px,s.py-man.y),om=(man.vx*Math.cos(th)+man.vy*Math.sin(th))/s.L;
-        attach(i,th,om);st='swing';snd('grab');bnc={t:clock,k:1};if(tutLeft){tutLeft--;if(!tutLeft)setTimeout(()=>{if(st==='swing')setHint('החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר')},1500)}burst(man.x,man.y,10,['#ffd23f','#fff']);
+        attach(i,th,om);st='swing';snd('grab');bnc={t:clock,k:1};if(tutLeft){tutLeft--;if(!tutLeft)setTimeout(()=>{if(st==='swing')setHint('מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר')},1500)}burst(man.x,man.y,10,['#ffd23f','#fff']);
         if(i>man.from)pop(e.x,e.y+2,i===swings.length-1?'נדנדה אחרונה!':'תפסת!','#2f8f3a');
         hud();if(i===swings.length-1)setHint('קפוץ לכיסא!');break}}
     // table landing
@@ -397,7 +395,7 @@ function drawTable(){
 }
 const POSE={sit:{ax:112,ay:220},fly:{ax:233,ay:125},crash:{ax:216,ay:165}};
 function drawMan(x,y,rot,pose){const im=IM[pose],P=POSE[pose];if(!ok(im))return;const [sx,sy]=S(x,y),f=ppm/MPM;
-  ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);{const e=clock-bnc.t;if(e>=0&&e<.6){const a=.2*bnc.k*Math.exp(-e*7)*Math.cos(e*26);ctx.scale(1+a,1-a)}}ctx.drawImage(im,-P.ax*f,-P.ay*f,im.naturalWidth*f,im.naturalHeight*f);ctx.restore()}
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);{const e=clock-bnc.t;if(e>=0&&e<.6){const a=.05*bnc.k*Math.exp(-e*7)*Math.cos(e*26);ctx.scale(1+a,1-a)}}ctx.drawImage(im,-P.ax*f,-P.ay*f,im.naturalWidth*f,im.naturalHeight*f);ctx.restore()}
 function draw(){
   const sk=shake>0?(Math.random()-.5)*shake*22:0,sk2=shake>0?(Math.random()-.5)*shake*14:0;
   ctx.setTransform(DPR,0,0,DPR,sk*DPR,sk2*DPR);
@@ -433,7 +431,7 @@ let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.85:1);last=t;update(paused?0:dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
 $('tipOk').addEventListener('click',()=>{if($('tipOk').disabled)return;$('tip').classList.remove('on');setTimeout(()=>{paused=false},150)});
-$('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר')});
+$('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר')});
 (function(){const c=$('opc'),o=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1);c.width=260*d;c.height=178*d;
   const P=42,f=P/62.5,g=P/135*1.2,px=130,py=12,L=2.9*P,hw=.76*P;let t0=performance.now();
   (function fr(t){if(!$('start').classList.contains('on'))return;o.setTransform(d,0,0,d,0,0);o.clearRect(0,0,260,178);
