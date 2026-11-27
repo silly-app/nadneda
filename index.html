@@ -131,7 +131,7 @@ const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
-let paused=false,tipShown=false,phoneTip=false,fingerY=null,dragY0=0,dragM0=0,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
+let paused=false,tipShown=false,phoneTip=false,tiraTip=false,fingerY=null,dragY0=0,dragM0=0,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum5')||'[]')}catch(e){}
 lvl=0;
 
@@ -216,14 +216,15 @@ cv.addEventListener('pointerdown',e=>{
   if(st==='bonus'){hold=true;fingerY=dragY0=e.clientY;dragM0=man.y;cv.setPointerCapture(e.pointerId);return}
   if(st!=='swing'||paused)return;
   const ph_=phones.find(p=>p.kind==='phone'&&p.gap===cur&&!p.done);
-  if(!tipShown||(ph_&&!phoneTip)){const isPh=tipShown;if(isPh)phoneTip=true;tipShown=true;paused=true;$('tipS').textContent=isPh?'הודעה מהעבודה! אם קופצים כשהטלפון שם – נופלים. חכו שייעלם ורק אז קפצו':'ללחיצה יש עוצמה: ככל שמחזיקים יותר – קופצים חזק יותר';$('tipPh').style.display=isPh?'':'none';$('tipDemo').style.display=$('tipCaps').style.display=isPh?'none':'';$('tip').classList.add('on');const ok=$('tipOk');ok.disabled=true;ok.style.opacity=.35;setTimeout(()=>{ok.disabled=false;ok.style.opacity=1},1500);return}
+  const tr_=cur===swings.length-1&&phones.some(p=>p.kind==='tira'&&!p.done);
+  if(!tipShown||(ph_&&!phoneTip)||(tr_&&!tiraTip)){const isTr=tipShown&&tr_&&!tiraTip,isPh=tipShown&&!isTr;if(isPh)phoneTip=true;if(isTr)tiraTip=true;tipShown=true;paused=true;$('tipS').textContent=isTr?'קינוח! החזיקו קצת יותר כדי לקפוץ לטירמיסו – ותקבלו טיסת בונוס עם עוד מנות':isPh?'הודעה מהעבודה! אם קופצים כשהטלפון שם – נופלים. חכו שייעלם ורק אז קפצו':'ללחיצה יש עוצמה: ככל שמחזיקים יותר – קופצים חזק יותר';$('tipPh').textContent=isTr?'🍰':'📱';$('tipPh').style.display=isPh||isTr?'':'none';$('tipDemo').style.display=$('tipCaps').style.display=isPh||isTr?'none':'';$('tip').classList.add('on');const ok=$('tipOk');ok.disabled=true;ok.style.opacity=.35;setTimeout(()=>{ok.disabled=false;ok.style.opacity=1},1500);return}
   chargeT=0;cv.setPointerCapture(e.pointerId);
 });
 const release=()=>{hold=false;
   if(st!=='swing'||chargeT<0)return;const pw=Math.min(1,chargeT/.9);chargeT=-1;
   const s=swings[cur],p=end(s),nx=swings[cur+1],dh=nx?Math.max(0,end(nx).y-p.y):0,v=Math.max(6.5+dh*1.4,s.L*Math.abs(s.om)/SQ*REL)*(.72+.56*pw),ang=s.om>0?Math.max(.35,Math.min(1,s.th)):.6;
   man={mode:'fly',x:p.x,y:p.y,vx:v*Math.cos(ang),vy:v*Math.sin(ang),from:cur,t:0};
-  const tr=phones.find(q=>q.kind==='tira'&&!q.done);if(cur===swings.length-1&&tr&&pw>.5){const T=.75;man.vx=(tr.x-p.x)/T;man.vy=(tr.y-p.y)/T+.5*G*T}
+  const tr=phones.find(q=>q.kind==='tira'&&!q.done);if(cur===swings.length-1&&tr&&pw>.3){const T=.75;man.vx=(tr.x-p.x)/T;man.vy=(tr.y-p.y)/T+.5*G*T;man.toTira=1}
   else if(cur===swings.length-1){const T=1;man.vx=(table.cx-p.x)/T;man.vy=(table.y-p.y)/T+.5*G*T}
   s.om*=.6;st='fly';snd('jump');setHint('');
 };
@@ -308,9 +309,9 @@ function update(dt){
     man.t+=dt;
     for(const p of phones){if(p.done||p.a<.5)continue;const d=Math.hypot(man.x-p.x,man.y-p.y);
       if(p.kind==='phone'&&d<1.25){pop(p.x,p.y+1.4,'הודעה מהעבודה…','#e2453a');snd('msg');fall();break}
-      if(p.kind==='tira'&&d<1.5){p.done=true;gotTira=true;snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);startBonus();break}}
+      if(p.kind==='tira'&&d<2){p.done=true;gotTira=true;snd('tira');burst(p.x,p.y,24,['#f5e6c8','#7a4a22','#fff']);startBonus();break}}
     if(st!=='fly')return;
-    {const n=swings[man.from+1],e=n?end(n):{x:table.cx,y:table.y};{const dx=e.x-man.x,dy=e.y-man.y,d=Math.hypot(dx,dy);if(d<6&&d>.1){const a=12*(1-d/6)+4;man.vx+=dx/d*a*dt;man.vy+=dy/d*a*dt}}}
+    {const n=swings[man.from+1],e=n?end(n):{x:table.cx,y:table.y};{const dx=e.x-man.x,dy=e.y-man.y,d=Math.hypot(dx,dy);if(!man.toTira&&d<6&&d>.1){const a=12*(1-d/6)+4;man.vx+=dx/d*a*dt;man.vy+=dy/d*a*dt}}}
     man.vy-=G*dt;man.x+=man.vx*dt;man.y+=man.vy*dt;
     if(Math.random()<.4)parts.push({x:man.x-.6,y:man.y,vx:-1,vy:0,life:.5,c:'rgba(255,255,255,.9)'});
     // grab
