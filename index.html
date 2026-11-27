@@ -92,13 +92,13 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="grp"><div class="pill" id="prize"></div><div class="pill" id="prog"></div></div>
   <div class="grp"><div class="pill" id="lives"></div><button class="pill mute" id="mute" aria-label="מוזיקה">🔊</button></div>
 </div>
-<div class="hint" id="hint" style="opacity:0"><span>החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
+<div class="hint" id="hint" style="opacity:0"><span>החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
 <div class="card on" id="start"><div class="box start">
   <div class="st-pre">מועדון ארוחת הבוקר מציג</div>
   <div class="st-t" style="font-size:40px">מתנדנדים</div>
   <div class="st-s" style="font-size:17px;color:#5a6b7c">בחסות העם הצרפתי</div>
   <img src="sit.webp" alt="" style="width:112px;margin:2px 0 4px">
-  <button id="play">שחק</button>
+  <button id="play">שחקי</button>
 </div></div>
 <div class="card" id="tip"><div class="box">
   <div class="st-t" style="font-size:28px">רגע!</div>
@@ -112,7 +112,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="caps" id="tipCaps"><span class="c1">1. לוחצים ומחזיקים</span><span class="c2">2. העוצמה מתמלאת</span><span class="c3">3. עוזבים בזמן – וקופצים!</span></div>
   <button id="tipOk">הבנתי</button>
 </div></div>
-<div class="card" id="intro"><div class="box"><div class="sub" id="iLvl" style="font-size:20px;color:#1f5a2e"></div><div class="big" id="iBig" style="font-size:104px;margin:6px 0"></div><div class="ttl" id="iName" style="font-size:30px"></div><div class="sub" id="iNote" style="font-size:16px;line-height:1.5;margin-top:10px;color:#1d2b3a"></div><button id="startLvl">התחל</button></div></div>
+<div class="card" id="intro"><div class="box"><div class="sub" id="iLvl" style="font-size:20px;color:#1f5a2e"></div><div class="big" id="iBig" style="font-size:104px;margin:6px 0"></div><div class="ttl" id="iName" style="font-size:30px"></div><div class="sub" id="iNote" style="font-size:16px;line-height:1.5;margin-top:10px;color:#1d2b3a"></div><button id="startLvl">התחילי</button></div></div>
 <div id="shot"><img id="shotImg" alt="תמונת המנה"><div>לחיצה ארוכה על התמונה כדי לשמור או לשלוח בוואטסאפ</div><button id="shotX">סגור</button></div>
 <div class="toast" id="toast"></div>
 <div class="card" id="card"><div class="box">
@@ -120,7 +120,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="stars" id="cStars"></div>
   <div class="ttl" id="cTitle"></div>
   <div class="sub" id="cSub"></div>
-  <div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">שתף</button></div>
+  <div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">שתפי</button></div>
 </div></div>
 <script>
 {
@@ -278,7 +278,7 @@ function fall(){
   st='fallen';man.mode='crash';man.y=0;if(!tutLeft)lives--;snd('fall');shake=.3;burst(man.x,.2,14,['#d8c8a0','#b9a57a']);pop(man.x,2.6,'אוי!','#e2453a');hud();
   setTimeout(()=>{
     if(lives<=0){showCard(false);return}
-    attach(lastCaught,-.7,0);st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר');hud();
+    attach(lastCaught,-.7,0);st='swing';if(!tutLeft)setHint('החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר');hud();
   },1300);
 }
 function showCard(win){
@@ -288,7 +288,7 @@ function showCard(win){
     $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
     $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.style.fontSize='17px';t.textContent=`בונוס: ${bonusN} נקודות`;$('cSub').append(t)}
     go.textContent='הבא';go.dataset.a='next';
-    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').textContent='🎉 🎉 🎉';$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='שחק שוב';
+    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').textContent='🎉 🎉 🎉';$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='שחקי שוב';
       let n=0;const cf=setInterval(()=>{burst(camX+rnd(2,W/ppm-2),rnd(6,11),26,['#ff6b4a','#ffd23f','#7ac74f','#5ec0f5','#f78fb3','#fff'],8);if(n%3===0)snd('win');if(++n>10)clearInterval(cf)},350)}
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
@@ -332,7 +332,7 @@ function update(dt){
       if(t<.25||t>1.3)continue;const cx=s.px+dx*t,cy=s.py+dy*t;
       if(Math.hypot(man.x-cx,man.y-cy)<1.9){
         const th=Math.atan2(man.x-s.px,s.py-man.y),om=(man.vx*Math.cos(th)+man.vy*Math.sin(th))/s.L;
-        attach(i,th,om);st='swing';snd('grab');if(tutLeft){tutLeft--;if(!tutLeft)setTimeout(()=>{if(st==='swing')setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')},1500)}burst(man.x,man.y,10,['#ffd23f','#fff']);
+        attach(i,th,om);st='swing';snd('grab');if(tutLeft){tutLeft--;if(!tutLeft)setTimeout(()=>{if(st==='swing')setHint('החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר')},1500)}burst(man.x,man.y,10,['#ffd23f','#fff']);
         if(i>man.from)pop(e.x,e.y+2,i===swings.length-1?'נדנדה אחרונה!':'תפסת!','#2f8f3a');
         hud();if(i===swings.length-1)setHint('קפוץ לכיסא!');break}}
     // table landing
@@ -430,7 +430,7 @@ let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000)*(tutLeft&&st==='swing'?.85:1);last=t;update(paused?0:dt);draw();requestAnimationFrame(loop)}
 st='menu';swings=[];table={cx:999,y:1.3,w:2.4};man={x:0,y:0};$('hud').style.visibility='hidden';requestAnimationFrame(loop);
 $('tipOk').addEventListener('click',()=>{if($('tipOk').disabled)return;$('tip').classList.remove('on');setTimeout(()=>{paused=false},150)});
-$('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזק ועזוב: ככל שמחזיקים יותר, קופצים חזק יותר')});
+$('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove('on');st='swing';if(!tutLeft)setHint('החזיקי ועזבי: ככל שמחזיקים יותר, קופצים חזק יותר')});
 $('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
 </script>
