@@ -126,7 +126,7 @@ const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
 let phones=[],gotTira=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum')||'[]')}catch(e){}
-try{lvl=+localStorage.getItem('tzLvl')||0}catch(e){}
+lvl=0;
 
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;gy=H-Math.max(34,H*.09);ppm=Math.max(18,Math.min((gy-50)/12.5,W/12.5));if(H>W)gy=Math.min(gy,H*.8)}
 addEventListener('resize',resize);resize();
