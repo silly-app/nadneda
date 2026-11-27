@@ -194,7 +194,7 @@ function build(n){
 }
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
 function startBonus(){
-  const split=lvl>=2,x0=man.x,y0=split?Math.max(5,Math.min(7,man.y)):Math.max(3,Math.min(9.5,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:9,vy:0,from:swings.length-1,t:0,y0,free:x0};
+  const split=true,x0=man.x,y0=split?Math.max(5,Math.min(7,man.y)):Math.max(3,Math.min(9.5,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:9,vy:0,from:swings.length-1,t:0,y0,free:x0};
   table.cx=table.x=x0+72;goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
   for(let i=0;i<9;i++)goods.push({x:x0+3+i*1.6,y:y0,e:E[k++%E.length],got:false});
   const C=(y)=>Math.max(2.4,Math.min(10.2,y));
