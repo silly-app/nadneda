@@ -156,7 +156,7 @@ function snd(type){
   if(!AC)return;const t=AC.currentTime;
   if(type==='jump'){tone(260,t,.35,'sine',.1,null,520)}
   else if(type==='grab'){tone(523.25,t,.22,'sine',.09);tone(659.25,t+.08,.26,'sine',.07)}
-  else if(type==='msg'){const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=150;lp.type='lowpass';lp.frequency.value=420;l.frequency.value=32;lg.gain.value=.05;l.connect(lg);lg.connect(g.gain);o.connect(lp);lp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);[[0,.38],[.55,.38]].forEach(([a,d])=>{g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(.16,t+a+.03);g.gain.setValueAtTime(.16,t+a+d-.04);g.gain.linearRampToValueAtTime(0,t+a+d)});o.start(t);l.start(t);o.stop(t+1);l.stop(t+1)}
+  else if(type==='msg'){const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='triangle';o.frequency.value=130;lp.type='lowpass';lp.frequency.value=260;l.frequency.value=24;lg.gain.value=.012;l.connect(lg);lg.connect(g.gain);o.connect(lp);lp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);[[0,.3]].forEach(([a,d])=>{g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(.035,t+a+.06);g.gain.setValueAtTime(.035,t+a+d-.08);g.gain.linearRampToValueAtTime(0,t+a+d)});o.start(t);l.start(t);o.stop(t+1);l.stop(t+1)}
   else if(type==='whoosh'){tone(300,t,.3,'sine',.04,null,650)}
   else if(type==='tira'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+i*.08,.45,'sine',.06))}
   else if(type==='fall'){tone(330,t,.5,'sine',.1,null,140)}
@@ -312,7 +312,7 @@ function update(dt){
   });
   phones.forEach(p=>{
     const on=!p.done&&(p.kind==='phone'?(st!=='menu'&&(cur<p.gap||st==='intro'||p.t0<0||clock-p.t0<p.onT)):st!=='menu');p.a+=((on?1:0)-p.a)*Math.min(1,dt*8);
-    if(on&&p.kind==='phone'&&st!=='intro'&&!paused&&clock>(p.nb||0)){const [sx]=S(p.x,0);if(sx>0&&sx<W){snd('msg');p.nb=clock+1.7}}p.on=on});
+    if(on&&p.kind==='phone'&&st!=='intro'&&!paused&&clock>(p.nb||0)){const [sx]=S(p.x,0);if(sx>0&&sx<W){snd('msg');p.nb=clock+2.6}}p.on=on});
   if(st==='bonus'){
     {if(hold&&fingerY!=null){const ty=Math.max(2,Math.min(10.5,dragM0+(dragY0-fingerY)/ppm*1.3));man.vy=Math.max(-7,Math.min(7,(ty-man.y)*5))}else man.vy*=1-3*dt}man.x+=man.vx*dt;man.y+=man.vy*dt;
     if(man.y<1.8){man.y=1.8;man.vy=Math.max(0,man.vy)}if(man.y>10.5){man.y=10.5;man.vy=Math.min(0,man.vy)}
