@@ -128,8 +128,8 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
-const QUOTES=['קיש אישי – כי לפעמים מגיע לך משהו רק שלך','גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','ירוק כמו הפארק, רך כמו בוקר של שישי','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','בוקר נדנדה זוגי – כי על נדנדה תמיד כיף יותר בשניים'];
-const DISHES=[{e:'🥧',n:'קיש אישי'},{e:'🥐',n:'בוקר חפיף'},{e:'🥑',n:'אבוקדו טוסט'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🍽️',n:'בוקר נדנדה זוגי'}];
+const QUOTES=['ירוק כמו הפארק, רך כמו בוקר של שישי','גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','בוקר נדנדה זוגי – כי על נדנדה תמיד כיף יותר בשניים'];
+const DISHES=[{e:'🥑',n:'אבוקדו טוסט'},{e:'🥐',n:'בוקר חפיף'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🍽️',n:'בוקר נדנדה זוגי'}];
 const G=10,GS=16,SQ=Math.sqrt(GS/G),REL=1.7,FEET=.9,MPM=135,SPM=62.5,HW=.76;
 const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
@@ -181,12 +181,12 @@ $('mute').textContent=musicOn?'🔊':'🔇';
 function build(n){
   lvl=n%DISHES.length;RS=SEED*131+lvl*7919;if(lvl===0)totalScore=0;const count=10;swings=[];let x=0;
   for(let i=0;i<count;i++){
-    const amp=lvl===0||i<2?0:Math.min([0,1.6,1.9,2.2,2.5][lvl],(i-1)*.55),py=Math.max(5.4,Math.min(10.2,7.6+(i%2?1:-1)*amp*srnd(.6,1))),L=4;
+    const amp=lvl===0||i<2?0:Math.min([0,1.6,2.2,2.5][lvl],(i-1)*.55),py=Math.max(5.4,Math.min(10.2,7.6+(i%2?1:-1)*amp*srnd(.6,1))),L=4;
     swings.push({px:x,bx:x,py,L,th:srnd(-.4,.4),om:0,ph:srnd(0,6),mv:0});
-    x+=srnd(6.2,7.6)+[0,.2,.5,1.2,1.6][lvl];
+    x+=srnd(6.2,7.6)+[0,.2,1,1.5][lvl];
   }
   park=[];phones=[];gotTira=false;bonusN=0;goods=[];hold=false;levelT=0;{
-   const nP=[0,2,3,4,5][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
+   const nP=[0,2,3,5][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<2?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
    const lo=2,hi=count-3,used=new Set();for(let k=0;k<nP;k++){let g=Math.round(lo+(k+.5)*(hi-lo+1)/nP-.5+srnd(-.3,.3));g=Math.max(lo,Math.min(hi,g));while(used.has(g)&&g<hi)g++;if(!used.has(g)){used.add(g);mk(g,'phone')}}
    }
   x+=4;table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};{const ls=swings[count-1],sy=ls.py-ls.L;phones.push({kind:'tira',gap:count-1,x:ls.px+(table.cx-ls.px)*.66,y:Math.max(sy,table.y)+2.6,t0:-1,dur:0,n:0,a:0,on:false,done:false})}
