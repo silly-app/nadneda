@@ -75,7 +75,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .tut b{font-weight:400;color:#e2453a}
 .tut .ring{border-radius:50%;background:conic-gradient(#f2a541 0 65%,#e8eef3 65% 100%);-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px)}
 .tut button{display:block;margin:12px auto 0}
-.stars{font-size:30px;color:#f2a541;letter-spacing:4px}
+.stars .score,.stars .sbd{letter-spacing:0}.score{font-size:30px;color:#1f5a2e;font-weight:bold;line-height:1.1}.sbd{font-size:14px;color:#6b7a88;margin-top:2px}.stars{font-size:30px;color:#f2a541;letter-spacing:4px}
 .ttl{font-size:22px;color:#e2453a;margin:2px 0}
 .sub{font-size:15px;color:#5a6b7c;min-height:20px}
 .album{display:flex;justify-content:center;gap:6px;font-size:22px;margin-top:6px}
@@ -143,6 +143,9 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 const S=(x,y)=>[(x-camX)*ppm,gy-y*ppm];
 const rnd=(a,b)=>a+Math.random()*(b-a);
+let SEED=(()=>{try{const q=+new URLSearchParams(location.search).get('s');if(q>0)return q|0}catch(e){}return 1+Math.floor(Math.random()*99999)})(),RS=1;
+const sR=()=>{RS|=0;RS=RS+0x6D2B79F5|0;let t=Math.imul(RS^RS>>>15,1|RS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},srnd=(a,b)=>a+sR()*(b-a);
+let levelT=0,levelScore=0,timeBonus=0,totalScore=0;
 const end=s=>({x:s.px+s.L*Math.sin(s.th),y:s.py-s.L*Math.cos(s.th)});
 
 let master=null,musicG=null,musicOn=true,mNext=0,mStep=0;
@@ -177,16 +180,15 @@ $('mute').addEventListener('click',e=>{e.stopPropagation();audio();musicOn=!musi
 $('mute').textContent=musicOn?'🔊':'🔇';
 
 function build(n){
-  lvl=n%DISHES.length;const count=10;swings=[];let x=0;
+  lvl=n%DISHES.length;RS=SEED*131+lvl*7919;if(lvl===0)totalScore=0;const count=[10,12,14,16,18][lvl];swings=[];let x=0;
   for(let i=0;i<count;i++){
-    const amp=lvl===0||i<3?0:Math.min([0,.6,1.2,1.6,1.8][lvl],(i-2)*.3+(lvl-1)*.2),py=Math.max(6.2,Math.min(9.6,7.6+(i%2?1:-1)*amp*rnd(.6,1))),L=4;
-    swings.push({px:x,bx:x,py,L,th:rnd(-.4,.4),om:0,ph:rnd(0,6),mv:0});
-    x+=rnd(6.2,7.6)+[0,.2,.4,1,1.3][lvl];
+    const amp=lvl===0||i<2?0:Math.min([0,1.6,1.9,2.2,2.5][lvl],(i-1)*.55),py=Math.max(5.4,Math.min(10.2,7.6+(i%2?1:-1)*amp*srnd(.6,1))),L=4;
+    swings.push({px:x,bx:x,py,L,th:srnd(-.4,.4),om:0,ph:srnd(0,6),mv:0});
+    x+=srnd(6.2,7.6)+[0,.2,.5,1.2,1.6][lvl];
   }
-  phones=[];gotTira=false;bonusN=0;goods=[];hold=false;{const gaps=[];for(let g=3;g<count-2;g++)gaps.push(g);gaps.sort(()=>Math.random()-.5);
-   const nP=[0,0,1,2,3][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+(kind==='tira'?2.6:1.8),t0:-1,dur:kind==='tira'?2.8:1.8,per:lvl<3?3.6:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:rnd(0,3.6),done:false})};
-   if(lvl===2){gaps.sort((x,y)=>x-y)}if(lvl===4){gaps.sort((x,y)=>x-y);gaps.splice(0,gaps.length,3,5,7,...gaps.filter(g=>![3,5,7].includes(g)))}
-   for(let k=0;k<nP&&k<gaps.length;k++)mk(gaps[k],'phone');
+  phones=[];gotTira=false;bonusN=0;goods=[];hold=false;levelT=0;{
+   const nP=[0,0,4,6,8][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
+   const lo=2,hi=count-3,used=new Set();for(let k=0;k<nP;k++){let g=Math.round(lo+(k+.5)*(hi-lo+1)/nP-.5+srnd(-.3,.3));g=Math.max(lo,Math.min(hi,g));while(used.has(g)&&g<hi)g++;if(!used.has(g)){used.add(g);mk(g,'phone')}}
    }
   x+=4;table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};{const ls=swings[count-1],sy=ls.py-ls.L;phones.push({kind:'tira',gap:count-1,x:ls.px+(table.cx-ls.px)*.66,y:Math.max(sy,table.y)+2.6,t0:-1,dur:0,n:0,a:0,on:false,done:false})}
   lives=3;lastCaught=0;camX=-3;parts=[];fx=[];
@@ -201,7 +203,7 @@ function startBonus(){
   combo=0;goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
   const C=y=>Math.max(2.5,Math.min(10.2,y)),PI=Math.PI,B=t=>Math.sin(PI*t),add=(x,y)=>goods.push({x,y:C(y),e:E[k++%E.length],got:false});
   const curve=(xa,xb,f)=>{let px=xa,py=f(0),acc=0;for(let i=1;i<=300;i++){const t=i/300,x=xa+(xb-xa)*t,y=f(t);acc+=Math.hypot(x-px,y-py);px=x;py=y;if(acc>=1.15){acc-=1.15;add(x,y)}}};
-  let x=x0+2,y=y0;const sg=()=>Math.random()<.5?1:-1,seg=(len,f)=>{const xa=x,y1=y;curve(xa,xa+len,t=>f(t,y1));x+=len;y=f(1,y1)};
+  let x=x0+2,y=y0;const sg=()=>sR()<.5?1:-1,seg=(len,f)=>{const xa=x,y1=y;curve(xa,xa+len,t=>f(t,y1));x+=len;y=f(1,y1)};
   seg(6,(t,b)=>b);
   {const s1=sg();seg(22,(t,b)=>b+s1*2.2*Math.sin(2*PI*t))}
   {const s1=y<6?1:-1;for(let k2=0;k2<3;k2++){seg(4.5,(t,b)=>b);seg(2.4,(t,b)=>b+s1*1.3*t)}seg(7,(t,b)=>b-s1*3.9*(.5-.5*Math.cos(PI*t)))}
@@ -216,7 +218,7 @@ function showTip(txt,em){paused=true;$('tipS').textContent=txt;$('tipPh').textCo
 function hud(){
   const d=DISHES[lvl];$('prize').innerHTML=`שלב ${lvl+1} · ${d.e} <b>${d.n}</b>`;
   $('prog').textContent=gotTira?`בונוס: ${bonusN} נקודות`:`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
-  $('lives').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);
+  $('lives').textContent=`⏱ ${levelT.toFixed(1)}`;
 }
 function setHint(t){t='';const h=$('hint');if(t){h.firstChild.textContent=t;h.style.opacity=1}else h.style.opacity=0}
 function pop(x,y,txt,col,big){if(/^[+-]/.test(txt))txt='\u200E'+txt+'\u200E';fx.push({x,y,txt,col,big,t:0})}
@@ -261,14 +263,14 @@ function shareImage(){
   x.font='bold 84px "Varela Round",sans-serif';x.strokeText('מתנדנדים',Wd/2,120);x.fillText('מתנדנדים',Wd/2,120);
   x.fillStyle='rgba(255,253,246,.95)';x.beginPath();x.roundRect(140,300,800,250,40);x.fill();
   x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`${d.n}!`,Wd/2,395);
-  x.fillStyle='#f2a541';x.font='80px sans-serif';x.fillText('★'.repeat(lives)+'☆'.repeat(3-lives),Wd/2,480);
-  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`עברתי את שלב ${lvl+1} · ${album.filter(n=>DISHES.some(d=>d.n===n)).length}/${DISHES.length} מנות`+(gotTira?` · בונוס ${bonusN}`:''),Wd/2,530);
+  x.fillStyle='#1f5a2e';x.font='bold 76px "Varela Round",sans-serif';x.fillText(`${levelScore} נקודות`,Wd/2,478);
+  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`שלב ${lvl+1} · ⏱ ${levelT.toFixed(1)} שנ׳ · בונוס ${bonusN} · סה״כ ${totalScore}`,Wd/2,530);
   return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/png')}),'image/png'));
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=`🌳 עברתי את שלב ${lvl+1} ב"מתנדנדים" וזכיתי ב${d.e} ${d.n} ${'⭐'.repeat(lives)}${gotTira?` + ${bonusN} נקודות בונוס`:''}\nבואו לשחק: https://silly-app.github.io/nadneda/`;
+  const d=DISHES[lvl],text=`🌳 מתנדנדים · שלב ${lvl+1} ${d.e}\n${levelScore} נקודות (⏱ ${levelT.toFixed(1)} שנ׳ · בונוס ${bonusN})\nסה״כ עד עכשיו: ${totalScore}\nמי עוקף אותי? אותו מסלול בדיוק: https://silly-app.github.io/nadneda/?s=${SEED}`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
@@ -277,9 +279,9 @@ $('shotX').addEventListener('click',()=>$('shot').classList.remove('on'));
 $('go').addEventListener('click',()=>{if($('go').dataset.a==='next'){build(lvl+1)}else build(lvl)});
 
 function fall(){
-  st='fallen';man.mode='crash';man.y=0;if(!tutLeft)lives--;snd('fall');shake=.3;burst(man.x,.2,14,['#d8c8a0','#b9a57a']);pop(man.x,2.6,'אוי!','#e2453a');hud();
+  st='fallen';man.mode='crash';man.y=0;if(!tutLeft)lives=Math.max(0,lives-1);snd('fall');shake=.3;burst(man.x,.2,14,['#d8c8a0','#b9a57a']);pop(man.x,2.6,'אוי!','#e2453a');hud();
   setTimeout(()=>{
-    if(lives<=0){showCard(false);return}
+
     attach(lastCaught,-.7,0);st='swing';if(!tutLeft)setHint('מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר');hud();
   },1300);
 }
@@ -287,10 +289,10 @@ function showCard(win){
   const d=DISHES[lvl],go=$('go');
   if(win){if(!album.includes(d.n)){album.push(d.n);try{localStorage.setItem('tzAlbum5',JSON.stringify(album))}catch(e){}}
     try{localStorage.setItem('tzLvl',(lvl+1)%DISHES.length)}catch(e){}
-    $('cBig').textContent=d.e;$('cStars').textContent='★'.repeat(lives)+'☆'.repeat(3-lives);
-    $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}if(gotTira){const t=document.createElement('div');t.className='qby';t.style.fontSize='17px';t.textContent=`בונוס: ${bonusN} נקודות`;$('cSub').append(t)}
+    $('cBig').textContent=d.e;const par=swings.length*4;timeBonus=Math.max(0,Math.round(par-levelT))*5;levelScore=timeBonus+bonusN;totalScore+=levelScore;$('cStars').innerHTML=`<div class="score">${levelScore} נקודות</div><div class="sbd">זמן ${levelT.toFixed(1)} שנ׳: ${timeBonus} · בונוס: ${bonusN}</div>`;
+    $('cTitle').textContent=d.n;$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const a=document.createElement('div');a.className='qby';a.textContent='';const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,a,b)}
     go.textContent='הבא';go.dataset.a='next';
-    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').textContent='🎉 🎉 🎉';$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='עוד סיבוב';
+    if(lvl===DISHES.length-1){$('cBig').textContent='🏆';$('cStars').innerHTML=`<div class="score">סה״כ ${totalScore} נקודות</div><div class="sbd">שלב ${lvl+1}: ${levelScore} נקודות</div>`;$('cTitle').textContent='סיימת את כל השלבים!';$('cSub').innerHTML='';{const q=document.createElement('div');q.className='quote';q.textContent='זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐';const b=document.createElement('div');b.className='bete';b.textContent='כל הכבוד!';$('cSub').append(q,b)}go.textContent='עוד סיבוב';
       let n=0;const cf=setInterval(()=>{burst(camX+rnd(2,W/ppm-2),rnd(6,11),26,['#ff6b4a','#ffd23f','#7ac74f','#5ec0f5','#f78fb3','#fff'],8);if(n%3===0)snd('win');if(++n>10)clearInterval(cf)},350)}
     $('share').style.display=''}
   else{$('cBig').textContent='🤕';$('cStars').textContent='';$('cTitle').textContent='נגמרו הלבבות';$('cSub').textContent=`הגעת לנדנדה ${lastCaught+1} מתוך ${swings.length}`;go.textContent='נסה שוב';go.dataset.a='retry';$('share').style.display='none'}
@@ -299,7 +301,7 @@ function showCard(win){
 }
 
 function update(dt){
-  clock+=dt;music();
+  clock+=dt;music();if(st==='swing'||st==='fly'||st==='fallen'){if(!(st==='fly'&&man.toTira))levelT+=dt;if(Math.floor(levelT*4)!==Math.floor((levelT-dt)*4))hud()}
   if(chargeT>=0&&st==='swing'){chargeT+=dt;if(chargeT>1.3)release()}else if(st!=='swing')chargeT=-1;
   swings.forEach((s,i)=>{
     if(s.mv)s.px=s.bx+Math.sin(clock*.9+s.ph)*s.mv;
