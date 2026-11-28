@@ -270,7 +270,7 @@ function shareImage(){
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=`🌳 מתנדנדים · שלב ${lvl+1}\nזכיתי ב: ${d.e} ${d.n}\n${levelScore} נקודות\nמי עוקף אותי? אותו מסלול בדיוק: https://silly-app.github.io/nadneda/?s=${SEED}`;
+  const d=DISHES[lvl],text=`🌳 מתנדנדים · שלב ${lvl+1}\nזכיתי ב: ${d.e} ${d.n}\n${levelScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
