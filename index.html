@@ -180,14 +180,14 @@ $('mute').addEventListener('click',e=>{e.stopPropagation();audio();musicOn=!musi
 $('mute').textContent=musicOn?'🔊':'🔇';
 
 function build(n){
-  lvl=n%DISHES.length;RS=SEED*131+lvl*7919;if(lvl===0)totalScore=0;const count=[10,12,14,16,18][lvl];swings=[];let x=0;
+  lvl=n%DISHES.length;RS=SEED*131+lvl*7919;if(lvl===0)totalScore=0;const count=10;swings=[];let x=0;
   for(let i=0;i<count;i++){
     const amp=lvl===0||i<2?0:Math.min([0,1.6,1.9,2.2,2.5][lvl],(i-1)*.55),py=Math.max(5.4,Math.min(10.2,7.6+(i%2?1:-1)*amp*srnd(.6,1))),L=4;
     swings.push({px:x,bx:x,py,L,th:srnd(-.4,.4),om:0,ph:srnd(0,6),mv:0});
     x+=srnd(6.2,7.6)+[0,.2,.5,1.2,1.6][lvl];
   }
   phones=[];gotTira=false;bonusN=0;goods=[];hold=false;levelT=0;{
-   const nP=[0,0,4,6,8][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
+   const nP=[0,0,2,3,4][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
    const lo=2,hi=count-3,used=new Set();for(let k=0;k<nP;k++){let g=Math.round(lo+(k+.5)*(hi-lo+1)/nP-.5+srnd(-.3,.3));g=Math.max(lo,Math.min(hi,g));while(used.has(g)&&g<hi)g++;if(!used.has(g)){used.add(g);mk(g,'phone')}}
    }
   x+=4;table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};{const ls=swings[count-1],sy=ls.py-ls.L;phones.push({kind:'tira',gap:count-1,x:ls.px+(table.cx-ls.px)*.66,y:Math.max(sy,table.y)+2.6,t0:-1,dur:0,n:0,a:0,on:false,done:false})}
@@ -262,15 +262,15 @@ function shareImage(){
   x.textBaseline='alphabetic';x.fillStyle='#fff';x.strokeStyle='#1f5a2e';x.lineWidth=14;x.lineJoin='round';
   x.font='bold 84px "Varela Round",sans-serif';x.strokeText('מתנדנדים',Wd/2,120);x.fillText('מתנדנדים',Wd/2,120);
   x.fillStyle='rgba(255,253,246,.95)';x.beginPath();x.roundRect(140,300,800,250,40);x.fill();
-  x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`${d.n}!`,Wd/2,395);
+  x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`זכיתי ב: ${d.n}`,Wd/2,395);
   x.fillStyle='#1f5a2e';x.font='bold 76px "Varela Round",sans-serif';x.fillText(`${levelScore} נקודות`,Wd/2,478);
-  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`שלב ${lvl+1} · ⏱ ${levelT.toFixed(1)} שנ׳ · בונוס ${bonusN} · סה״כ ${totalScore}`,Wd/2,530);
+  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`שלב ${lvl+1}`,Wd/2,530);
   return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/png')}),'image/png'));
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=`🌳 מתנדנדים · שלב ${lvl+1} ${d.e}\n${levelScore} נקודות (⏱ ${levelT.toFixed(1)} שנ׳ · בונוס ${bonusN})\nסה״כ עד עכשיו: ${totalScore}\nמי עוקף אותי? אותו מסלול בדיוק: https://silly-app.github.io/nadneda/?s=${SEED}`;
+  const d=DISHES[lvl],text=`🌳 מתנדנדים · שלב ${lvl+1}\nזכיתי ב: ${d.e} ${d.n}\n${levelScore} נקודות\nמי עוקף אותי? אותו מסלול בדיוק: https://silly-app.github.io/nadneda/?s=${SEED}`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
