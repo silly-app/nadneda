@@ -135,7 +135,7 @@ const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 let W,H,DPR,gy,ppm,camX=0,clock=0,AC=null;
-let combo=0,bonusTip=false,bnc={t:-9,k:1},paused=false,tipShown=false,phoneTip=false,tiraTip=false,fingerY=null,dragY0=0,dragM0=0,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
+let park=[],combo=0,bonusTip=false,bnc={t:-9,k:1},paused=false,tipShown=false,phoneTip=false,tiraTip=false,fingerY=null,dragY0=0,dragM0=0,phones=[],gotTira=false,bonusN=0,goods=[],hold=false,tutLeft=3,lvl=0,swings=[],table,man,st,cur,lastCaught,lives,parts=[],fx=[],shake=0,downT=0;
 let album=[];try{album=JSON.parse(localStorage.getItem('tzAlbum5')||'[]')}catch(e){}
 lvl=0;
 
@@ -186,7 +186,7 @@ function build(n){
     swings.push({px:x,bx:x,py,L,th:srnd(-.4,.4),om:0,ph:srnd(0,6),mv:0});
     x+=srnd(6.2,7.6)+[0,.2,.5,1.2,1.6][lvl];
   }
-  phones=[];gotTira=false;bonusN=0;goods=[];hold=false;levelT=0;{
+  park=[];phones=[];gotTira=false;bonusN=0;goods=[];hold=false;levelT=0;{
    const nP=[0,1,2,3,4][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
    const lo=2,hi=count-3,used=new Set();for(let k=0;k<nP;k++){let g=Math.round(lo+(k+.5)*(hi-lo+1)/nP-.5+srnd(-.3,.3));g=Math.max(lo,Math.min(hi,g));while(used.has(g)&&g<hi)g++;if(!used.has(g)){used.add(g);mk(g,'phone')}}
    }
@@ -200,7 +200,7 @@ function build(n){
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
 function startBonus(){
   const x0=man.x,y0=Math.max(5.5,Math.min(6.5,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:10,vy:0,from:swings.length-1,t:0,y0,free:x0};
-  combo=0;goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
+  combo=0;park=[];{const K=['slide','pullup','swingset','bars','seesaw','walker','climber','bench'];let px=x0+4,i=0;while(px<x0+130){park.push({x:px,k:K[i++%K.length]});px+=6.5+((i*37)%3)}}goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
   const C=y=>Math.max(2.5,Math.min(10.2,y)),PI=Math.PI,B=t=>Math.sin(PI*t),add=(x,y)=>goods.push({x,y:C(y),e:E[k++%E.length],got:false});
   const curve=(xa,xb,f)=>{let px=xa,py=f(0),acc=0;for(let i=1;i<=300;i++){const t=i/300,x=xa+(xb-xa)*t,y=f(t);acc+=Math.hypot(x-px,y-py);px=x;py=y;if(acc>=1.15){acc-=1.15;add(x,y)}}};
   let x=x0+2,y=y0;const sg=()=>sR()<.5?1:-1,seg=(len,f)=>{const xa=x,y1=y;curve(xa,xa+len,t=>f(t,y1));x+=len;y=f(1,y1)};
@@ -357,6 +357,20 @@ function update(dt){
 const hsh=i=>{const v=Math.sin(i*127.1+311.7)*43758.5;return v-Math.floor(v)};
 function circ(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
 function cloud(x,y,s){ctx.beginPath();[[0,0,26],[24,-10,22],[48,0,24],[22,8,22]].forEach(([a,b,r])=>{ctx.moveTo(x+a*s+r*s,y+b*s);ctx.arc(x+a*s,y+b*s,r*s,0,7)});ctx.fill()}
+function drawPark(){const k=ppm*1.5;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const L=(c,w,...p)=>{ctx.strokeStyle=c;ctx.lineWidth=w*k;ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.stroke()};
+  for(const it of park){const [x,y]=S(it.x,0);if(x<-6*k||x>W+2*k)continue;
+    if(it.k==='slide'){L('#3a7bd5',.12,x,y,x,y-2.6*k);L('#3a7bd5',.12,x+.8*k,y,x+.8*k,y-2.6*k);for(let j=1;j<5;j++)L('#3a7bd5',.08,x,y-j*.5*k,x+.8*k,y-j*.5*k);
+      ctx.fillStyle='#ffcf3f';ctx.fillRect(x-.1*k,y-2.75*k,1.2*k,.2*k);ctx.strokeStyle='#e2453a';ctx.lineWidth=.32*k;ctx.beginPath();ctx.moveTo(x+.9*k,y-2.6*k);ctx.bezierCurveTo(x+2*k,y-2.4*k,x+2.4*k,y-.4*k,x+3.4*k,y-.2*k);ctx.stroke()}
+    else if(it.k==='swingset'){L('#e2453a',.13,x,y,x+1*k,y-2.4*k,x+2*k,y);L('#e2453a',.13,x+3*k,y,x+4*k,y-2.4*k,x+5*k,y);L('#e2453a',.15,x+1*k,y-2.4*k,x+4*k,y-2.4*k);
+      for(const sx2 of [1.8,3.1]){L('#888',.04,x+sx2*k,y-2.4*k,x+sx2*k,y-.7*k);L('#888',.04,x+(sx2+.5)*k,y-2.4*k,x+(sx2+.5)*k,y-.7*k);L('#ffcf3f',.14,x+(sx2-.05)*k,y-.7*k,x+(sx2+.55)*k,y-.7*k)}}
+    else if(it.k==='seesaw'){ctx.fillStyle='#7a5cc7';ctx.beginPath();ctx.moveTo(x+1.6*k,y-.7*k);ctx.lineTo(x+1.2*k,y);ctx.lineTo(x+2*k,y);ctx.fill();L('#ffcf3f',.18,x,y-.3*k,x+3.2*k,y-1.1*k);L('#3a7bd5',.08,x+.5*k,y-.4*k,x+.5*k,y-.9*k);L('#3a7bd5',.08,x+2.7*k,y-1*k,x+2.7*k,y-1.5*k)}
+    else if(it.k==='climber'){ctx.strokeStyle='#ff8a3d';ctx.lineWidth=.1*k;for(const r2 of [1.6,1.1,.6]){ctx.beginPath();ctx.ellipse(x+1.6*k,y,1.6*k,r2*k*1.1,0,Math.PI,0);ctx.stroke()}for(const dx of [.5,1.6,2.7])L('#ff8a3d',.1,x+dx*k,y,x+1.6*k+(dx-1.6)*.4*k,y-1.75*k)}
+    else if(it.k==='pullup'){for(const dx of [0,1.6])L('#3f8f4a',.14,x+dx*k,y,x+dx*k,y-2.5*k);L('#9aa6b0',.1,x,y-2.4*k,x+1.6*k,y-2.4*k);L('#3f8f4a',.14,x+2.4*k,y,x+2.4*k,y-1.7*k);L('#9aa6b0',.1,x+1.6*k,y-1.6*k,x+2.4*k,y-1.6*k)}
+    else if(it.k==='bars'){for(const dx of [0,2.2])L('#3f8f4a',.13,x+dx*k,y,x+dx*k,y-1.2*k);for(const dx of [.3,2.5])L('#2e6e38',.13,x+dx*k,y,x+dx*k,y-1.05*k);L('#9aa6b0',.1,x,y-1.2*k,x+2.2*k,y-1.2*k);L('#c3ccd4',.1,x+.3*k,y-1.05*k,x+2.5*k,y-1.05*k)}
+    else if(it.k==='walker'){L('#3f8f4a',.14,x,y,x+.9*k,y-2*k,x+1.8*k,y);const a=Math.sin(clock*2)*.35;for(const sg2 of [1,-1]){const ex=x+.9*k+Math.sin(a*sg2)*1.4*k,ey=y-2*k+Math.cos(a*sg2)*1.4*k*1;L('#9aa6b0',.08,x+.9*k,y-2*k,ex,ey);L('#2e6e38',.14,ex-.25*k,ey,ex+.25*k,ey)}}
+    else if(it.k==='bench'){L('#3f8f4a',.12,x+.2*k,y,x+.2*k,y-.9*k);L('#3f8f4a',.12,x+2*k,y,x+2*k,y-.4*k);L('#c98a3a',.2,x,y-.95*k,x+2.3*k,y-.4*k);L('#9aa6b0',.08,x+2.3*k,y-.4*k,x+2.5*k,y-.8*k)}
+  }ctx.restore()}
 function drawBG(){
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5ec0f5');g.addColorStop(1,'#d6f1ff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#ffe066';circ(W*.85,H*.2,Math.max(20,H*.07));
@@ -402,7 +416,7 @@ function drawMan(x,y,rot,pose){const im=IM[pose],P=POSE[pose];if(!ok(im))return;
 function draw(){
   const sk=shake>0?(Math.random()-.5)*shake*22:0,sk2=shake>0?(Math.random()-.5)*shake*14:0;
   ctx.setTransform(DPR,0,0,DPR,sk*DPR,sk2*DPR);
-  drawBG();swings.forEach(drawSwing);drawTable();
+  drawBG();if(park.length)drawPark();swings.forEach(drawSwing);drawTable();
   phones.forEach(p=>{if(p.a<.02)return;const [x,y]=S(p.x,p.y),k=ppm;ctx.save();ctx.globalAlpha=p.a;
     if(p.kind==='phone'){ctx.translate(x+Math.sin(clock*55)*.07*k,y);ctx.rotate(Math.sin(clock*45)*.09);ctx.scale(.6+.4*p.a,.6+.4*p.a)}else ctx.translate(x,y+(1-p.a)*.4*k);ctx.textAlign='center';ctx.textBaseline='middle';
     if(p.kind==='phone'){ctx.font=`${Math.round(1.15*k)}px sans-serif`;ctx.fillText('📱',0,0);
