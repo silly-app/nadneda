@@ -128,8 +128,8 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
-const QUOTES=['גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','ירוק כמו הפארק, רך כמו בוקר של שישי','בוקר נדנדה זוגי – כי על נדנדה תמיד כיף יותר בשניים','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','קיש אישי – כי לפעמים מגיע לך משהו רק שלך'];
-const DISHES=[{e:'🥐',n:'בוקר חפיף'},{e:'🥑',n:'אבוקדו טוסט'},{e:'🍽️',n:'בוקר נדנדה זוגי'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🥧',n:'קיש אישי'}];
+const QUOTES=['קיש אישי – כי לפעמים מגיע לך משהו רק שלך','גם בוקר קטן ברמת גן מתחיל בנדנדה טובה','ירוק כמו הפארק, רך כמו בוקר של שישי','שקשוקה בפארק – הכי קרוב לגן עדן ברמת גן','בוקר נדנדה זוגי – כי על נדנדה תמיד כיף יותר בשניים'];
+const DISHES=[{e:'🥧',n:'קיש אישי'},{e:'🥐',n:'בוקר חפיף'},{e:'🥑',n:'אבוקדו טוסט'},{e:'🍳',n:'שקשוקה בפארק'},{e:'🍽️',n:'בוקר נדנדה זוגי'}];
 const G=10,GS=16,SQ=Math.sqrt(GS/G),REL=1.7,FEET=.9,MPM=135,SPM=62.5,HW=.76;
 const IM={};let loaded=0;
 ['sit','fly','crash','tree'].forEach(n=>{IM[n]=new Image();IM[n].onload=()=>{if(++loaded===4)$('loading').remove()};IM[n].src=n+'.webp'});
@@ -158,7 +158,7 @@ function snd(type){
   else if(type==='grab'){tone(520,t,.12,'triangle',.3,null,880);tone(880,t+.1,.18,'triangle',.25,null,660)}
   else if(type==='msg'){tone(1175,t,.12,'sine',.25);tone(1568,t+.13,.2,'sine',.22);for(let i=0;i<3;i++)tone(95,t+.35+i*.22,.16,'sawtooth',.09)}
   else if(type==='whoosh'){tone(500,t,.35,'sine',.12,null,1400)}
-  else if(type==='tira'){[784,988,1175,1568].forEach((f,i)=>tone(f,t+i*.06,.25,'triangle',.18))}
+  else if(type==='tira'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+i*.07,.4,'sine',.09))}
   else if(type==='fall'){tone(420,t,.6,'sawtooth',.12,null,110)}
   else if(type==='win'){const o=tone(170,t,.7,'sine',.35,null,150);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=6;lg.gain.value=8;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+.7);
     [523,659,784,1047,1319].forEach((f,i)=>tone(f,t+.6+i*.09,.35,'triangle',.22))}
@@ -187,7 +187,7 @@ function build(n){
     x+=srnd(6.2,7.6)+[0,.2,.5,1.2,1.6][lvl];
   }
   phones=[];gotTira=false;bonusN=0;goods=[];hold=false;levelT=0;{
-   const nP=[0,0,2,3,4][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
+   const nP=[0,1,2,3,4][lvl],mk=(g,kind)=>{const a=swings[g],b=swings[g+1];phones.push({kind,gap:g,x:a.px+(b.px-a.px)*.7,y:(a.py-a.L+b.py-b.L)/2+1.8,t0:-1,dur:1.8,per:3.2,onT:lvl<3?1.8:2.6,n:0,a:0,on:false,ph:0,done:false})};
    const lo=2,hi=count-3,used=new Set();for(let k=0;k<nP;k++){let g=Math.round(lo+(k+.5)*(hi-lo+1)/nP-.5+srnd(-.3,.3));g=Math.max(lo,Math.min(hi,g));while(used.has(g)&&g<hi)g++;if(!used.has(g)){used.add(g);mk(g,'phone')}}
    }
   x+=4;table={x:x-1.2,y:1.3,cx:x-1.2,w:2.4};{const ls=swings[count-1],sy=ls.py-ls.L;phones.push({kind:'tira',gap:count-1,x:ls.px+(table.cx-ls.px)*.66,y:Math.max(sy,table.y)+2.6,t0:-1,dur:0,n:0,a:0,on:false,done:false})}
@@ -318,7 +318,7 @@ function update(dt){
     {if(hold&&fingerY!=null){const ty=Math.max(2,Math.min(10.5,dragM0+(dragY0-fingerY)/ppm*1.3));man.vy=Math.max(-7,Math.min(7,(ty-man.y)*5))}else man.vy*=1-3*dt}man.x+=man.vx*dt;man.y+=man.vy*dt;
     if(man.y<1.8){man.y=1.8;man.vy=Math.max(0,man.vy)}if(man.y>10.5){man.y=10.5;man.vy=Math.min(0,man.vy)}
     if(Math.random()<.6)parts.push({x:man.x-.6,y:man.y,vx:-2,vy:0,life:.5,c:'rgba(255,230,150,.9)'});
-    for(const g of goods){if(!g.got&&!g.miss&&g.x<man.x-1.3){g.miss=1;if(combo>=3)pop(man.x,man.y-1.2,'פספוס','#7a8794');combo=0}if(g.got||g.miss)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<(g.bad?.95:1.2)){g.got=true;if(g.bad){bonusN=Math.max(0,bonusN-5);snd('msg');shake=.25;pop(g.x,g.y+.8,'דחוף! −5 נקודות','#e2453a')}else{const v=g.v||1;bonusN+=v;combo++;if(AC){const t=AC.currentTime;tone(440*Math.pow(2,Math.min(combo,30)/12),t,.12,'triangle',.22)}if(combo%10===0){bonusN+=5;snd('tira');pop(man.x,man.y+1.9,`רצף ${combo}!`,'#c98a00');pop(g.x,g.y+.8,'+5','#c98a00')}else pop(g.x,g.y+.8,'+'+v,'#e2453a');burst(g.x,g.y,v>1?16:8,['#ffd23f','#fff','#ff6b4a'])}hud()}}
+    for(const g of goods){if(!g.got&&!g.miss&&g.x<man.x-1.3){g.miss=1;if(combo>=3)pop(man.x,man.y-1.2,'פספוס','#7a8794');combo=0}if(g.got||g.miss)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<(g.bad?.95:1.2)){g.got=true;if(g.bad){bonusN=Math.max(0,bonusN-5);snd('msg');shake=.25;pop(g.x,g.y+.8,'דחוף! −5 נקודות','#e2453a')}else{const v=g.v||1;bonusN+=v;combo++;if(AC){const t=AC.currentTime,P=[0,2,4,7,9],n=(combo-1)%10,f=523.25*Math.pow(2,(P[n%5]+12*Math.floor(n/5))/12);tone(f,t,.28,'sine',.09);tone(f*2,t,.12,'sine',.025)}if(combo%10===0){bonusN+=5;snd('tira');pop(man.x,man.y+1.9,`רצף ${combo}!`,'#c98a00');pop(g.x,g.y+.8,'+5','#c98a00')}else pop(g.x,g.y+.8,'+'+v,'#e2453a');burst(g.x,g.y,v>1?16:8,['#ffd23f','#fff','#ff6b4a'])}hud()}}
     if(man.x>=table.cx-5){const T=.9;st='fly';hold=false;setHint('');man.from=swings.length-1;man.t=0;man.vx=(table.cx-man.x)/T;man.vy=(table.y-man.y)/T+.5*G*T}
   }
   if(st==='fly'){
