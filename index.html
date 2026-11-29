@@ -254,22 +254,25 @@ function shareImage(){
   x.fillStyle='#8a5a2b';x.fillRect(645,880,20,170);x.fillRect(570,1040,170,12);
   x.fillStyle='#fff';x.strokeStyle='#c9d3dc';x.lineWidth=4;x.beginPath();x.roundRect(500,860,310,30,12);x.fill();x.stroke();
   x.beginPath();x.ellipse(655,850,140,34,0,0,7);x.fill();x.stroke();
-  x.textAlign='center';x.textBaseline='bottom';x.font='230px sans-serif';x.fillText(d.e,655,870);
+  x.textAlign='center';x.textBaseline='bottom';x.font='230px sans-serif';x.fillText(lvl===DISHES.length-1?'🏆':d.e,655,870);
   x.fillStyle='#c67a3a';x.fillRect(270,880,200,26);x.fillRect(285,880,18,170);x.fillRect(437,880,18,170);x.fillRect(270,690,22,190);x.fillRect(270,690,110,24);
   if(ok(IM.sit)){const im=IM.sit,f=1.45;x.drawImage(im,370-112*f,895-220*f,im.naturalWidth*f,im.naturalHeight*f)}
   // texts
   x.textBaseline='alphabetic';x.fillStyle='#fff';x.strokeStyle='#1f5a2e';x.lineWidth=14;x.lineJoin='round';
   x.font='bold 84px "Varela Round",sans-serif';x.strokeText('מתנדנדים',Wd/2,120);x.fillText('מתנדנדים',Wd/2,120);
   x.fillStyle='rgba(255,253,246,.95)';x.beginPath();x.roundRect(140,300,800,250,40);x.fill();
-  x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`זכיתי ב: ${d.n}`,Wd/2,395);
+  const fin=lvl===DISHES.length-1;
+  if(fin){x.fillStyle='#e2453a';x.font='bold 50px "Varela Round",sans-serif';x.fillText('ניצחתי! זכיתי בשובר',Wd/2,375);x.font='bold 46px "Varela Round",sans-serif';x.fillText('לארוחת בוקר בקפולסקי דיזיין סנטר',Wd/2,440);
+    x.fillStyle='#1f5a2e';x.font='bold 64px "Varela Round",sans-serif';x.fillText(`סה״כ ${totalScore} נקודות`,Wd/2,525)}
+  else{x.fillStyle='#e2453a';x.font='bold 70px "Varela Round",sans-serif';x.fillText(`זכיתי ב: ${d.n}`,Wd/2,395);
   x.fillStyle='#1f5a2e';x.font='bold 76px "Varela Round",sans-serif';x.fillText(`${levelScore} נקודות`,Wd/2,478);
-  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`שלב ${lvl+1}`,Wd/2,530);
+  x.fillStyle='#1d2b3a';x.font='44px "Varela Round",sans-serif';x.fillText(`שלב ${lvl+1}`,Wd/2,530)}
   return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/png')}),'image/png'));
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=`🌳 מתנדנדים · שלב ${lvl+1}\nזכיתי ב: ${d.e} ${d.n}\n${levelScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`;
+  const d=DISHES[lvl],text=lvl===DISHES.length-1?`🏆 מתנדנדים – ניצחתי!\nזכיתי בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐\nסה״כ ${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`:`🌳 מתנדנדים · שלב ${lvl+1}\nזכיתי ב: ${d.e} ${d.n}\n${levelScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
