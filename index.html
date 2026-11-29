@@ -145,6 +145,12 @@ const S=(x,y)=>[(x-camX)*ppm,gy-y*ppm];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let SEED=(()=>{try{const q=+new URLSearchParams(location.search).get('s');if(q>0)return q|0}catch(e){}return 1+Math.floor(Math.random()*99999)})(),RS=1;
 const sR=()=>{RS|=0;RS=RS+0x6D2B79F5|0;let t=Math.imul(RS^RS>>>15,1|RS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},srnd=(a,b)=>a+sR()*(b-a);
+const LOG_URL='';
+const PID=(()=>{try{let p=localStorage.getItem('tzPid');if(!p){p=Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem('tzPid',p)}return p}catch(e){return 'XXXX'}})(),SID=Math.random().toString(36).slice(2,8),T_LOAD=Date.now();
+let activeMs=0,lastVis=Date.now(),furthest=0,leftSent=false;
+function logE(ev,val,extra){if(!LOG_URL)return;try{const row={ts:new Date().toISOString(),player:PID,session:SID,event:ev,dish:typeof lvl==='number'?lvl+1:'',value:val??'',extra:extra??'',ref:/[?&]s=/.test(location.search)?'link':'direct',device:/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'other'};
+  const body=JSON.stringify(row);if(ev==='leave'&&navigator.sendBeacon)navigator.sendBeacon(LOG_URL,new Blob([body],{type:'text/plain'}));else fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body,keepalive:true})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){logE('leave',Math.round((Date.now()-lastVis)/1000),'הגיע עד מנה '+furthest)}else{lastVis=Date.now();logE('back')}});
 let segPrev=null,retries=0,timeLeft=40,eaten=0,totalBonus=0,pastTables=[],levelT=0,levelScore=0,timeBonus=0,totalScore=0;
 const end=s=>({x:s.px+s.L*Math.sin(s.th),y:s.py-s.L*Math.cos(s.th)});
 
@@ -199,7 +205,7 @@ function build(n,cont){
   $('intro').classList.add('on');st='intro';
 }
 function attach(i,th,om){cur=i;if(typeof phones!=='undefined')phones.forEach(p=>{if(p.gap!==i||p.done)return;if(p.kind==='phone'){if(p.t0<0)p.t0=clock}else if(p.n<1&&p.t0<clock){p.n++;p.t0=clock+.3}});const s=swings[i];s.th=th;s.om=om;man={mode:'swing'};lastCaught=Math.max(lastCaught,i)}
-function startBonus(){
+function startBonus(){logE('tiramisu');
   const x0=man.x,y0=Math.max(5.5,Math.min(6.5,man.y));st='bonus';hold=false;man={mode:'fly',x:x0,y:man.y,vx:10,vy:0,from:swings.length-1,t:0,y0,free:x0};
   combo=0;park=[];{const K=['slide','pullup','swingset','bars','seesaw','walker','climber','bench'];let px=x0+4,i=0;while(px<x0+130){park.push({x:px,k:K[i++%K.length]});px+=6.5+((i*37)%3)}}goods=[];const E=['🥐','🥑','🍳','🥚','🧇','🥞','☕','🥯','🧀','🍊'];let k=0;
   const C=y=>Math.max(2.5,Math.min(10.2,y)),PI=Math.PI,B=t=>Math.sin(PI*t),add=(x,y)=>goods.push({x,y:C(y),e:E[k++%E.length],got:false});
@@ -272,7 +278,7 @@ function shareImage(){
   return new Promise(r=>c.toBlob(b=>r({blob:b,url:c.toDataURL('image/png')}),'image/png'));
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
-$('share').addEventListener('click',async()=>{
+$('share').addEventListener('click',async()=>{logE('share',st==='over'?'אחרי הפסד':eaten===DISHES.length?'ניצחון':'מנה');
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
   const d=DISHES[lvl],text=eaten===DISHES.length?`🏆 מתנדנדים – ניצחתי!${retries?` (${retries} ניסיונות חוזרים)`:''}\nזכיתי בשובר לבוקר נדנדה זוגי 🍽️\nסה״כ ${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`:`🌳 מתנדנדים\n${eaten?`הגעתי עד: ${DISHES[eaten-1].e} ${DISHES[eaten-1].n} (${eaten}/${DISHES.length} מנות)`:'נגמר לי הזמן לפני המנה הראשונה'}\n${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -280,9 +286,9 @@ $('share').addEventListener('click',async()=>{
   $('shotImg').src=url;$('shot').classList.add('on');
 });
 $('shotX').addEventListener('click',()=>$('shot').classList.remove('on'));
-$('go').addEventListener('click',()=>{const a=$('go').dataset.a;if(a==='cont')build(lvl+1,true);else if(a==='seg'){retries++;timeLeft=30;table=segPrev;build(lvl,true)}else build(0)});
+$('go').addEventListener('click',()=>{const a=$('go').dataset.a;if(a==='retry')logE('again');if(a==='cont')build(lvl+1,true);else if(a==='seg'){retries++;logE('retry');timeLeft=30;table=segPrev;build(lvl,true)}else build(0)});
 
-function fall(){
+function fall(){logE('fall',cur+1);
   st='fallen';man.mode='crash';man.y=0;if(!tutLeft)lives=Math.max(0,lives-1);snd('fall');shake=.3;burst(man.x,.2,14,['#d8c8a0','#b9a57a']);pop(man.x,2.6,'אוי! −2 שניות','#e2453a');if(!tutLeft)timeLeft=Math.max(.1,timeLeft-2);hud();
   setTimeout(()=>{
 
@@ -293,7 +299,7 @@ function showDish(){const d=DISHES[lvl],go=$('go');$('cBig').textContent=d.e;$('
   const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,b);
   go.textContent='ממשיכים';go.dataset.a='cont';$('share').style.display='';setTimeout(()=>$('card').classList.add('on'),1300)}
 function showCard(win){
-  const go=$('go');totalScore=Math.max(0,totalBonus+eaten*50+(win?Math.round(timeLeft)*5:0)-retries*50);levelScore=totalScore;
+  const go=$('go');totalScore=Math.max(0,totalBonus+eaten*50+(win?Math.round(timeLeft)*5:0)-retries*50);levelScore=totalScore;if(win)logE('win',totalScore,'ניסיונות חוזרים: '+retries);
   $('cSub').innerHTML='';const add=(c,t)=>{const e=document.createElement('div');e.className=c;e.textContent=t;$('cSub').append(e)};
   if(win){$('cBig').textContent='🏆';$('cStars').innerHTML=`<div class="score">${totalScore} נקודות</div><div class="sbd">4 מנות · בונוס ${totalBonus} · זמן שנשאר ${Math.round(timeLeft)} שנ׳${retries?` · ${retries} ניסיונות חוזרים`:''}</div>`;$('cTitle').textContent='ניצחת!';
     add('quote','זכית בשובר לבוקר נדנדה זוגי 🍽️');add('bete','כל הכבוד!');
@@ -304,7 +310,7 @@ function showCard(win){
   setTimeout(()=>$('card').classList.add('on'),win?1400:400);
 }
 function update(dt){
-  clock+=dt;music();if(st==='swing'||st==='fly'||st==='fallen'){if(!(st==='fly'&&man.toTira)&&!(tutLeft&&lvl===0)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;st='over';hud();showCard(false);return}}if(Math.floor(timeLeft*4)!==Math.floor((timeLeft+dt)*4))hud()}
+  clock+=dt;music();if(st==='swing'||st==='fly'||st==='fallen'){if(!(st==='fly'&&man.toTira)&&!(tutLeft&&lvl===0)){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;st='over';hud();logE('timeout',cur+1);showCard(false);return}}if(Math.floor(timeLeft*4)!==Math.floor((timeLeft+dt)*4))hud()}
   if(chargeT>=0&&st==='swing'){chargeT+=dt;if(chargeT>1.3)release()}else if(st!=='swing')chargeT=-1;
   swings.forEach((s,i)=>{
     if(s.mv)s.px=s.bx+Math.sin(clock*.9+s.ph)*s.mv;
@@ -322,7 +328,7 @@ function update(dt){
     if(man.y<1.8){man.y=1.8;man.vy=Math.max(0,man.vy)}if(man.y>10.5){man.y=10.5;man.vy=Math.min(0,man.vy)}
     if(Math.random()<.6)parts.push({x:man.x-.6,y:man.y,vx:-2,vy:0,life:.5,c:'rgba(255,230,150,.9)'});
     for(const g of goods){if(!g.got&&!g.miss&&g.x<man.x-1.3){g.miss=1;if(combo>=3)pop(man.x,man.y-1.2,'פספוס','#7a8794');combo=0}if(g.got||g.miss)continue;if(Math.hypot(man.x-g.x,man.y-g.y)<(g.bad?.95:1.2)){g.got=true;if(g.bad){bonusN=Math.max(0,bonusN-5);snd('msg');shake=.25;pop(g.x,g.y+.8,'דחוף! −5 נקודות','#e2453a')}else{const v=g.v||1;bonusN+=v;combo++;if(AC){const t=AC.currentTime;tone(520,t,.07,'sine',.05,null,640)}if(combo%10===0){bonusN+=5;pop(man.x,man.y+1.9,`רצף ${combo}!`,'#c98a00');pop(g.x,g.y+.8,'+5','#c98a00')}else pop(g.x,g.y+.8,'+'+v,'#e2453a');burst(g.x,g.y,v>1?16:8,['#ffd23f','#fff','#ff6b4a'])}hud()}}
-    if(man.x>=table.cx-5){const T=.9;st='fly';hold=false;setHint('');man.from=swings.length-1;man.t=0;man.vx=(table.cx-man.x)/T;man.vy=(table.y-man.y)/T+.5*G*T}
+    if(man.x>=table.cx-5){logE('bonus',bonusN);const T=.9;st='fly';hold=false;setHint('');man.from=swings.length-1;man.t=0;man.vx=(table.cx-man.x)/T;man.vy=(table.y-man.y)/T+.5*G*T}
   }
   if(st==='fly'){
     man.t+=dt;
@@ -344,7 +350,7 @@ function update(dt){
         hud();if(i===swings.length-1)setHint('קפוץ לכיסא!');break}}
     // table landing
     if(st==='fly'&&man.from===swings.length-1&&Math.hypot(man.x-table.cx,man.y-table.y)<1.9){
-      man.x=table.cx;man.y=table.y;st='won';man.mode='sit';snd('win');bnc={t:clock,k:1.3};shake=.25;burst(table.cx+1.5,table.y+1.5,50,['#ff6b4a','#ffd23f','#7ac74f','#fff','#f78fb3'],7);pop(table.cx+1.5,table.y+2.5,DISHES[lvl].e,'#000',true);setHint('');eaten=lvl+1;totalBonus+=bonusN;timeLeft+=lvl<DISHES.length-1?25:0;hud();if(lvl<DISHES.length-1){pop(table.cx,table.y+3.6,'+25 שניות','#1f5a2e');showDish()}else showCard(true)}
+      man.x=table.cx;man.y=table.y;st='won';man.mode='sit';snd('win');bnc={t:clock,k:1.3};shake=.25;burst(table.cx+1.5,table.y+1.5,50,['#ff6b4a','#ffd23f','#7ac74f','#fff','#f78fb3'],7);pop(table.cx+1.5,table.y+2.5,DISHES[lvl].e,'#000',true);setHint('');eaten=lvl+1;furthest=Math.max(furthest,eaten);totalBonus+=bonusN;logE('dish',Math.round(timeLeft));timeLeft+=lvl<DISHES.length-1?25:0;hud();if(lvl<DISHES.length-1){pop(table.cx,table.y+3.6,'+25 שניות','#1f5a2e');showDish()}else showCard(true)}
     if(st==='fly'&&man.y<=FEET)fall();
     if(st==='fly'&&man.t>6)fall();
   }
@@ -461,7 +467,7 @@ $('startLvl').addEventListener('click',()=>{audio();$('intro').classList.remove(
     o.strokeStyle='#f6d35b';o.lineWidth=3.5;o.lineCap='round';o.beginPath();o.moveTo(px-hw,py);o.lineTo(ex-cx*hw,ey-sy*hw);o.moveTo(px+hw,py);o.lineTo(ex+cx*hw,ey+sy*hw);o.stroke();
     o.save();o.translate(ex,ey);o.rotate(-th);o.fillStyle='#ffd84d';o.fillRect(-hw-3,0,2*hw+6,7);o.fillStyle='#e0aa2e';o.fillRect(-hw-3,7,2*hw+6,5);
     if(ok(IM.sit))o.drawImage(IM.sit,-112*g,-220*g,277*g,320*g);o.restore();requestAnimationFrame(fr)})(t0)})();
-$('play').addEventListener('click',()=>{audio();$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
+$('play').addEventListener('click',()=>{audio();logE('start');$('start').classList.remove('on');$('hud').style.visibility='';build(lvl)});
 }
 </script>
 </body>
