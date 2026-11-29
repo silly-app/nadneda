@@ -218,7 +218,7 @@ function startBonus(){
 function showTip(txt,em){paused=true;$('tipS').textContent=txt;$('tipPh').textContent=em;$('tipPh').style.display='';$('tipDemo').style.display=$('tipCaps').style.display='none';$('tip').classList.add('on');const ok=$('tipOk');ok.disabled=true;ok.style.opacity=.35;setTimeout(()=>{ok.disabled=false;ok.style.opacity=1},1500)}
 function hud(){
   const d=DISHES[lvl];$('prize').innerHTML=`מנה ${lvl+1}/${DISHES.length} · ${d.e} <b>${d.n}</b>`;
-  $('prog').textContent=gotTira?`בונוס: ${bonusN} נקודות`:`נדנדה ${Math.min(cur+1,swings.length)}/${swings.length}`;
+  $('prog').textContent=`בונוס: ${bonusN} נקודות`;$('prog').style.display=gotTira?'':'none';
   $('lives').textContent=`⏱ ${timeLeft.toFixed(1)}`;$('lives').style.color=timeLeft<8?'#e2453a':'';
 }
 function setHint(t){t='';const h=$('hint');if(t){h.firstChild.textContent=t;h.style.opacity=1}else h.style.opacity=0}
@@ -264,7 +264,7 @@ function shareImage(){
   x.font='bold 84px "Varela Round",sans-serif';x.strokeText('מתנדנדים',Wd/2,120);x.fillText('מתנדנדים',Wd/2,120);
   x.fillStyle='rgba(255,253,246,.95)';x.beginPath();x.roundRect(140,300,800,250,40);x.fill();
   const fin=eaten===DISHES.length;
-  if(fin){x.fillStyle='#e2453a';x.font='bold 50px "Varela Round",sans-serif';x.fillText('ניצחתי! זכיתי בשובר',Wd/2,375);x.font='bold 46px "Varela Round",sans-serif';x.fillText('לארוחת בוקר בקפולסקי דיזיין סנטר',Wd/2,440);
+  if(fin){x.fillStyle='#e2453a';x.font='bold 50px "Varela Round",sans-serif';x.fillText('ניצחתי! זכיתי בשובר',Wd/2,375);x.font='bold 46px "Varela Round",sans-serif';x.fillText('לבוקר נדנדה זוגי',Wd/2,440);
     x.fillStyle='#1f5a2e';x.font='bold 64px "Varela Round",sans-serif';x.fillText(`סה״כ ${totalScore} נקודות`,Wd/2,525)}
   else{const dd=eaten?DISHES[eaten-1]:null;x.fillStyle='#e2453a';x.font='bold 62px "Varela Round",sans-serif';x.fillText(dd?`הגעתי עד: ${dd.n}`:'נגמר לי הזמן',Wd/2,395);
   x.fillStyle='#1f5a2e';x.font='bold 76px "Varela Round",sans-serif';x.fillText(`${totalScore} נקודות`,Wd/2,478);
@@ -274,7 +274,7 @@ function shareImage(){
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
 $('share').addEventListener('click',async()=>{
   const {blob,url}=await shareImage(),name=`mana-${lvl+1}.png`;
-  const d=DISHES[lvl],text=eaten===DISHES.length?`🏆 מתנדנדים – ניצחתי!\nזכיתי בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐\nסה״כ ${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`:`🌳 מתנדנדים\n${eaten?`הגעתי עד: ${DISHES[eaten-1].e} ${DISHES[eaten-1].n} (${eaten}/${DISHES.length} מנות)`:'נגמר לי הזמן לפני המנה הראשונה'}\n${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`;
+  const d=DISHES[lvl],text=eaten===DISHES.length?`🏆 מתנדנדים – ניצחתי!\nזכיתי בשובר לבוקר נדנדה זוגי 🍽️\nסה״כ ${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`:`🌳 מתנדנדים\n${eaten?`הגעתי עד: ${DISHES[eaten-1].e} ${DISHES[eaten-1].n} (${eaten}/${DISHES.length} מנות)`:'נגמר לי הזמן לפני המנה הראשונה'}\n${totalScore} נקודות\nhttps://silly-app.github.io/nadneda/?s=${SEED}`;
   try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('התמונה נשמרה 📸');return}catch(e){}
   $('shotImg').src=url;$('shot').classList.add('on');
@@ -296,7 +296,7 @@ function showCard(win){
   const go=$('go');totalScore=totalBonus+eaten*50+(win?Math.round(timeLeft)*5:0);levelScore=totalScore;
   $('cSub').innerHTML='';const add=(c,t)=>{const e=document.createElement('div');e.className=c;e.textContent=t;$('cSub').append(e)};
   if(win){$('cBig').textContent='🏆';$('cStars').innerHTML=`<div class="score">${totalScore} נקודות</div><div class="sbd">4 מנות · בונוס ${totalBonus} · זמן שנשאר ${Math.round(timeLeft)} שנ׳</div>`;$('cTitle').textContent='ניצחת!';
-    add('quote','זכית בשובר לארוחת בוקר בקפולסקי דיזיין סנטר ☕🥐');add('bete','כל הכבוד!');
+    add('quote','זכית בשובר לבוקר נדנדה זוגי 🍽️');add('bete','כל הכבוד!');
     let n=0;const cf=setInterval(()=>{burst(camX+rnd(2,W/ppm-2),rnd(6,11),26,['#ff6b4a','#ffd23f','#7ac74f','#5ec0f5','#f78fb3','#fff'],8);if(n%3===0)snd('win');if(++n>10)clearInterval(cf)},350)}
   else{const d=eaten?DISHES[eaten-1]:null;$('cBig').textContent='⏰';$('cStars').innerHTML=`<div class="score">${totalScore} נקודות</div><div class="sbd">${eaten}/${DISHES.length} מנות · בונוס ${totalBonus}</div>`;$('cTitle').textContent='נגמר הזמן!';
     add('quote',d?`הגעת עד: ${d.e} ${d.n}`:'לא הגעת לאף מנה הפעם');}
