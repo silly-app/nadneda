@@ -280,7 +280,7 @@ $('share').addEventListener('click',async()=>{
   $('shotImg').src=url;$('shot').classList.add('on');
 });
 $('shotX').addEventListener('click',()=>$('shot').classList.remove('on'));
-$('go').addEventListener('click',()=>{build(0)});
+$('go').addEventListener('click',()=>{if($('go').dataset.a==='cont')build(lvl+1,true);else build(0)});
 
 function fall(){
   st='fallen';man.mode='crash';man.y=0;if(!tutLeft)lives=Math.max(0,lives-1);snd('fall');shake=.3;burst(man.x,.2,14,['#d8c8a0','#b9a57a']);pop(man.x,2.6,'אוי! −3 שניות','#e2453a');if(!tutLeft)timeLeft=Math.max(.1,timeLeft-3);hud();
@@ -289,6 +289,9 @@ function fall(){
     if(st!=='fallen')return;attach(lastCaught,-.7,0);st='swing';if(!tutLeft)setHint('מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר');hud();
   },1300);
 }
+function showDish(){const d=DISHES[lvl],go=$('go');$('cBig').textContent=d.e;$('cStars').innerHTML=`<div class="sbd">מנה ${lvl+1} מתוך ${DISHES.length} · +20 שניות</div>`;$('cTitle').textContent=d.n;$('cSub').innerHTML='';
+  const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,b);
+  go.textContent='ממשיכים';go.dataset.a='cont';$('share').style.display='';setTimeout(()=>$('card').classList.add('on'),1300)}
 function showCard(win){
   const go=$('go');totalScore=totalBonus+eaten*50+(win?Math.round(timeLeft)*5:0);levelScore=totalScore;
   $('cSub').innerHTML='';const add=(c,t)=>{const e=document.createElement('div');e.className=c;e.textContent=t;$('cSub').append(e)};
@@ -341,7 +344,7 @@ function update(dt){
         hud();if(i===swings.length-1)setHint('קפוץ לכיסא!');break}}
     // table landing
     if(st==='fly'&&man.from===swings.length-1&&Math.hypot(man.x-table.cx,man.y-table.y)<1.9){
-      man.x=table.cx;man.y=table.y;st='won';man.mode='sit';snd('win');bnc={t:clock,k:1.3};shake=.25;burst(table.cx+1.5,table.y+1.5,50,['#ff6b4a','#ffd23f','#7ac74f','#fff','#f78fb3'],7);pop(table.cx+1.5,table.y+2.5,DISHES[lvl].e,'#000',true);setHint('');eaten=lvl+1;totalBonus+=bonusN;timeLeft+=lvl<DISHES.length-1?20:0;if(lvl<DISHES.length-1){pop(table.cx,table.y+3.6,'+20 שניות','#1f5a2e');setTimeout(()=>{if(st==='won')build(lvl+1,true)},1700)}else showCard(true)}
+      man.x=table.cx;man.y=table.y;st='won';man.mode='sit';snd('win');bnc={t:clock,k:1.3};shake=.25;burst(table.cx+1.5,table.y+1.5,50,['#ff6b4a','#ffd23f','#7ac74f','#fff','#f78fb3'],7);pop(table.cx+1.5,table.y+2.5,DISHES[lvl].e,'#000',true);setHint('');eaten=lvl+1;totalBonus+=bonusN;timeLeft+=lvl<DISHES.length-1?20:0;hud();if(lvl<DISHES.length-1){pop(table.cx,table.y+3.6,'+20 שניות','#1f5a2e');showDish()}else showCard(true)}
     if(st==='fly'&&man.y<=FEET)fall();
     if(st==='fly'&&man.t>6)fall();
   }
