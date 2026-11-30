@@ -24,6 +24,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .pill b{font-weight:400;color:#e2453a}
 .hint{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;pointer-events:none;transition:opacity .3s}
 .hint span{background:#1f5a2e;color:#fff;border:3px solid #143d1f;border-radius:999px;padding:8px 20px;font-size:16px;display:inline-block}
+.blist{width:100%;margin:8px 0;max-height:240px;overflow:auto;font-size:16px}.blist .row{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px}.blist .row:nth-child(odd){background:#f4efe3}.blist .me{background:#ffe9a8!important;font-weight:bold}.blist .n{width:26px;text-align:center;color:#8a6a4a}.blist .nm{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blist .sc{color:#1f5a2e;font-weight:bold}.blist .ds{width:34px;text-align:center}
+#nameIn{font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:2px solid #e0c99c;width:80%;text-align:center;margin-top:10px;direction:rtl}
+.tb{position:absolute;top:10px;left:12px;font-size:24px;background:#fff4d6;border:none;border-radius:50%;width:44px;height:44px;padding:0;box-shadow:0 2px 0 #e0c99c;cursor:pointer}
+.box{position:relative}
 .card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,40,60,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
 .card.on{opacity:1;pointer-events:auto}
 .box{background:#fffdf6;border-radius:24px;padding:14px 26px 16px;text-align:center;width:min(380px,82vw);box-shadow:0 14px 40px rgba(0,0,0,.25)}
@@ -97,11 +101,22 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="grp"><div class="pill" id="lives"></div><button class="pill mute" id="mute" aria-label="מוזיקה">🔊</button></div>
 </div>
 <div class="hint" id="hint" style="opacity:0"><span>מחזיקים ועוזבים: ככל שמחזיקים יותר, קופצים חזק יותר</span></div>
-<div class="card on" id="start"><div class="box start">
+<div class="card on" id="start"><div class="box start"><button class="tb" onclick="openBoard()">🏆</button>
   <div class="op-title">מתנדנדים</div>
   <canvas id="opc" aria-hidden="true"></canvas>
   <div class="op-spon">בחסות מועדון ארוחת הבוקר</div>
   <button id="play">יאללה, משחקים</button>
+</div></div>
+<div class="card" id="board" style="z-index:6"><div class="box">
+  <div class="st-t" style="font-size:30px">🏆 טבלת השיאים</div>
+  <div id="bList" class="blist"></div>
+  <button id="bClose">סגירה</button>
+</div></div>
+<div class="card" id="nameCard" style="z-index:6"><div class="box">
+  <div class="st-t" style="font-size:28px">איך לכתוב אותך בטבלה?</div>
+  <div class="st-s" style="color:#6b7a88">שם או כינוי – רק פעם אחת</div>
+  <input id="nameIn" maxlength="16" placeholder="השם שלך" autocomplete="off">
+  <button id="nameOk">שמירה</button>
 </div></div>
 <div class="card" id="tip"><div class="box">
   <div class="st-t" style="font-size:28px">רגע!</div>
@@ -123,7 +138,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="stars" id="cStars"></div>
   <div class="ttl" id="cTitle"></div>
   <div class="sub" id="cSub"></div>
-  <div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">לשתף</button></div>
+  <button class="tb" onclick="openBoard()" style="z-index:2">🏆</button><div class="btns row2"><button id="go">הבא</button><button class="wa" id="share">לשתף</button></div>
 </div></div>
 <script>
 {
@@ -151,6 +166,16 @@ let activeMs=0,lastVis=Date.now(),furthest=0,leftSent=false;
 function logE(ev,val,extra){if(!LOG_URL)return;try{const row={ts:new Date().toISOString(),player:PID,session:SID,event:ev,dish:typeof lvl==='number'?lvl+1:'',value:val??'',extra:extra??'',ref:/[?&]s=/.test(location.search)?'link':'direct',device:/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'other'};
   const body=JSON.stringify(row);if(ev==='leave'&&navigator.sendBeacon)navigator.sendBeacon(LOG_URL,new Blob([body],{type:'text/plain'}));else fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body,keepalive:true})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){logE('leave',Math.round((Date.now()-lastVis)/1000),'הגיע עד מנה '+furthest)}else{lastVis=Date.now();logE('back')}});
+let myName=(()=>{try{return localStorage.getItem('tzName')||''}catch(e){return ''}})(),lastSubmitted=null;
+function sendScore(){if(!LOG_URL||!myName)return;try{fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ts:new Date().toISOString(),event:'score',name:myName,player:PID,value:totalScore,dish:eaten,extra:retries}),keepalive:true});lastSubmitted={score:totalScore,t:Date.now()}}catch(e){}}
+function askNameThenSend(){if(myName){sendScore();return}setTimeout(()=>{$('nameCard').classList.add('on');setTimeout(()=>$('nameIn').focus(),300)},1800)}
+async function openBoard(){const L=$('bList');$('board').classList.add('on');if(!LOG_URL){L.innerHTML='<div style="padding:20px;color:#8a6a4a">הטבלה תיפתח בקרוב 🙂</div>';return}
+  L.innerHTML='<div style="padding:20px;color:#8a6a4a">טוען…</div>';
+  try{if(lastSubmitted&&Date.now()-lastSubmitted.t<4000)await new Promise(r=>setTimeout(r,2500));const top=await fetch(LOG_URL).then(r=>r.json());
+    if(!top.length){L.innerHTML='<div style="padding:20px;color:#8a6a4a">עוד אין שיאים – תהיי הראשונה!</div>';return}
+    const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    L.innerHTML=top.map((e,i)=>`<div class="row${e.player===PID?' me':''}"><span class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(e.name||'?')}</span><span class="ds">${e.dishes>=4?'🏆':(DISHES[(e.dishes||1)-1]||{e:'–'}).e}</span><span class="sc">${e.score}</span></div>`).join('')}
+  catch(err){L.innerHTML='<div style="padding:20px;color:#8a6a4a">לא הצלחתי לטעון את הטבלה</div>'}}
 let segPrev=null,retries=0,timeLeft=40,eaten=0,totalBonus=0,pastTables=[],levelT=0,levelScore=0,timeBonus=0,totalScore=0;
 const end=s=>({x:s.px+s.L*Math.sin(s.th),y:s.py-s.L*Math.cos(s.th)});
 
@@ -286,6 +311,8 @@ $('share').addEventListener('click',async()=>{logE('share',st==='over'?'אחרי
   $('shotImg').src=url;$('shot').classList.add('on');
 });
 $('shotX').addEventListener('click',()=>$('shot').classList.remove('on'));
+$('bClose').addEventListener('click',()=>$('board').classList.remove('on'));
+$('nameOk').addEventListener('click',()=>{const v=$('nameIn').value.trim();if(!v)return;myName=v.slice(0,16);try{localStorage.setItem('tzName',myName)}catch(e){}$('nameCard').classList.remove('on');sendScore()});
 $('go').addEventListener('click',()=>{const a=$('go').dataset.a;if(a==='retry')logE('again');if(a==='cont')build(lvl+1,true);else if(a==='seg'){retries++;logE('retry');timeLeft=30;table=segPrev;build(lvl,true)}else build(0)});
 
 function fall(){logE('fall',cur+1);
@@ -299,7 +326,7 @@ function showDish(){const d=DISHES[lvl],go=$('go');$('cBig').textContent=d.e;$('
   const q=document.createElement('div');q.className='quote';q.textContent=`„${QUOTES[lvl]}”`;const b=document.createElement('div');b.className='bete';b.textContent='בתאבון!';$('cSub').append(q,b);
   go.textContent='ממשיכים';go.dataset.a='cont';$('share').style.display='';setTimeout(()=>$('card').classList.add('on'),1300)}
 function showCard(win){
-  const go=$('go');totalScore=Math.max(0,totalBonus+eaten*50+(win?Math.round(timeLeft)*5:0)-retries*50);levelScore=totalScore;if(win)logE('win',totalScore,'ניסיונות חוזרים: '+retries);
+  const go=$('go');totalScore=Math.max(0,totalBonus+eaten*50+(win?Math.round(timeLeft)*5:0)-retries*50);levelScore=totalScore;if(win)logE('win',totalScore,'ניסיונות חוזרים: '+retries);if(totalScore>0)askNameThenSend();
   $('cSub').innerHTML='';const add=(c,t)=>{const e=document.createElement('div');e.className=c;e.textContent=t;$('cSub').append(e)};
   if(win){$('cBig').textContent='🏆';$('cStars').innerHTML=`<div class="score">${totalScore} נקודות</div><div class="sbd">4 מנות · בונוס ${totalBonus} · זמן שנשאר ${Math.round(timeLeft)} שנ׳${retries?` · ${retries} ניסיונות חוזרים`:''}</div>`;$('cTitle').textContent='ניצחת!';
     add('quote','זכית בשובר לבוקר נדנדה זוגי 🍽️');add('bete','כל הכבוד!');
