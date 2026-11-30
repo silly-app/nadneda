@@ -38,7 +38,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .op-title{font-size:46px;line-height:1.05;color:#1f5a2e;margin:0 0 2px}
 #opc{position:static;margin-top:6px;width:260px;height:178px;display:block;touch-action:auto}
 .op-spon{font-size:15px;color:#8a6a4a;margin-top:6px}
-.card .box{box-sizing:border-box;width:min(320px,84vw);height:min(370px,76vh);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 22px 20px}.card .box>*{flex:none}.card .box>.caps,.card .box>.btns,.card .box>.sub,.card .box>.ttl{align-self:stretch}.card .box>button,.card .box>.btns{margin-top:auto}#startLvl,#tipOk{font-size:22px;padding:12px 46px}.btns.row2 button{font-size:20px;padding:12px 10px}.card .box>:first-child{margin-top:auto}
+.stop{align-self:stretch;margin-top:8px;font-size:15px;min-height:20px}.stop .hd{color:#8a6a4a;font-size:13px;margin-bottom:2px}.stop .row{display:flex;gap:8px;align-items:center;padding:3px 10px;border-radius:10px;background:#f4efe3;margin-top:3px}.stop .me{background:#ffe9a8;font-weight:bold}.stop .nm{flex:1;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.stop .sc{color:#1f5a2e;font-weight:bold}
+.card .box{box-sizing:border-box;width:min(320px,84vw);height:min(450px,84vh);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 22px 20px}.card .box>*{flex:none}.card .box>.caps,.card .box>.btns,.card .box>.sub,.card .box>.ttl{align-self:stretch}.card .box>button,.card .box>.btns{margin-top:auto}#startLvl,#tipOk{font-size:22px;padding:12px 46px}.btns.row2 button{font-size:20px;padding:12px 10px}.card .box>:first-child{margin-top:auto}
 .demo{position:relative;width:170px;height:170px;margin:6px auto 0}#tip .demo{zoom:.72}#iNote:empty{display:none}.card .box>button,.card .box>.btns{margin-bottom:4px}#tipS{font-size:18px!important}
 .dring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .dring circle{fill:none;stroke-width:10;stroke-linecap:round}.dring .bg{stroke:#e8eef3}
@@ -105,6 +106,7 @@ button:focus-visible{outline:3px solid #1d6fd1;outline-offset:3px}
   <div class="op-title">מתנדנדים</div>
   <canvas id="opc" aria-hidden="true"></canvas>
   <div class="op-spon">בחסות מועדון ארוחת הבוקר</div>
+  <div id="startTop" class="stop"></div>
   <button id="play">יאללה, משחקים</button>
 </div></div>
 <div class="card" id="board" style="z-index:6"><div class="box">
@@ -169,6 +171,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){logE('leav
 let myName=(()=>{try{return localStorage.getItem('tzName')||''}catch(e){return ''}})(),lastSubmitted=null;
 function sendScore(){if(!LOG_URL||!myName)return;try{fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ts:new Date().toISOString(),event:'score',name:myName,player:PID,value:totalScore,dish:eaten,extra:retries}),keepalive:true});lastSubmitted={score:totalScore,t:Date.now()}}catch(e){}}
 function askNameThenSend(){if(myName){sendScore();return}setTimeout(()=>{$('nameCard').classList.add('on');setTimeout(()=>$('nameIn').focus(),300)},1800)}
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadStartTop(){const el=$('startTop');if(!el||!LOG_URL)return;el.innerHTML='<div class="hd">טוען שיאים…</div>';
+  try{const top=await fetch(LOG_URL).then(r=>r.json());if(!top.length){el.innerHTML='<div class="hd">עוד אין שיאים – תהיו הראשונים! 🏆</div>';return}
+    el.innerHTML='<div class="hd">🏆 השיאים</div>'+top.slice(0,3).map((e,i)=>`<div class="row${e.player===PID?' me':''}"><span>${['🥇','🥈','🥉'][i]}</span><span class="nm">${escH(e.name||'?')}</span><span>${e.dishes>=4?'🏆':(DISHES[(e.dishes||1)-1]||{e:''}).e}</span><span class="sc">${e.score}</span></div>`).join('')}
+  catch(e){el.innerHTML=''}}
+setTimeout(loadStartTop,50);
 async function openBoard(){const L=$('bList');$('board').classList.add('on');if(!LOG_URL){L.innerHTML='<div style="padding:20px;color:#8a6a4a">הטבלה תיפתח בקרוב 🙂</div>';return}
   L.innerHTML='<div style="padding:20px;color:#8a6a4a">טוען…</div>';
   try{if(lastSubmitted&&Date.now()-lastSubmitted.t<4000)await new Promise(r=>setTimeout(r,2500));const top=await fetch(LOG_URL).then(r=>r.json());
